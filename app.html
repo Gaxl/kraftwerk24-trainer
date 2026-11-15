@@ -1,5 +1,4 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-
 <title>Kraftwerk24 Trainer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -210,6 +209,24 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .progbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .progdesc { margin: 0; }
 .tip { font-size: 13px; line-height: 1.35; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+/* plan builder */
+.bday { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.bday input[type="text"], .bfield input[type="text"] { height: 44px; }
+.bhead { display: flex; gap: 8px; align-items: flex-end; }
+.grow { flex: 1; min-width: 0; }
+.bex { border-top: 1px dashed var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.bexh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bexh b { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.bbtns { display: flex; gap: 4px; flex: none; }
+.bbtns button { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.brow { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+.rngs { display: flex; gap: 4px; align-items: center; font-size: 13px; color: var(--muted); }
+.bday input.rng { width: 56px; height: 40px; text-align: center; padding: 0 4px; }
+.bday input.btip { height: 40px; font-size: 14px; }
+.pick { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.plist { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; }
+.pbtn { min-height: 44px; text-align: left; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 6px 10px; display: flex; flex-direction: column; gap: 1px; }
+.pbtn small { color: var(--muted); font-size: 12px; }
 #planbox { min-height: 120px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
 .titlerow { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
 .titlerow h1 { font-size: 36px; }
@@ -655,6 +672,7 @@ var PROGRAMS = {
 };
 var PLANS = PROGRAMS["3"].days;
 var cplanDel = false, planText = "", planMsg = "";
+var bld = null, bpick = null, bmsg = "";
 /* Eigener Plan: wird nur im Konto des Nutzers gespeichert (S.custom), nicht in der App ausgeliefert. */
 function buildCustom(c) {
   var days = {}, cols = ["A", "B", "C"];
@@ -709,12 +727,61 @@ function progsHtml() {
 }
 function customCard() {
   var has = !!S.custom;
-  return '<section class="card backup"><h2>' + (has ? 'Anderen Plan laden' : 'Eigenen Plan laden') + '</h2>' +
+  return '<section class="card backup"><h2>Plan selbst bauen</h2><div class="small muted">Stelle aus den Geräten und Übungen des Studios einen eigenen Plan zusammen. Er wird nur bei dir gespeichert.</div>' +
+    '<div class="btns"><button class="btn fill" data-act="bstart">' + (has ? 'Plan bearbeiten' : 'Plan bauen') + '</button>' + (has ? '<button class="btn" data-act="copyplan">Plantext kopieren</button>' : '') + '</div></section>' +
+    '<section class="card backup"><h2>' + (has ? 'Anderen Plan laden' : 'Eigenen Plan laden') + '</h2>' +
     '<div class="small muted">Füge den Plantext ein, den du von Claude bekommen hast. Der Plan wird nur in deinem Konto und auf diesem Gerät gespeichert und nicht an andere Nutzer verteilt.</div>' +
     '<label class="sr" for="planbox">Plantext</label><textarea id="planbox" placeholder="Plantext hier einfügen">' + esc(planText) + '</textarea>' +
     '<div class="btns"><button class="btn fill" data-act="loadplan">Plan laden</button>' +
     (has ? '<button class="del' + (cplanDel ? ' sure' : '') + '" data-act="delplan">' + (cplanDel ? 'Wirklich entfernen?' : 'Plan entfernen') + '</button>' : '') +
     '</div><div class="msg">' + esc(planMsg) + '</div></section>';
+}
+function bex(id) { return (bld.ex && bld.ex[id]) || EX[id]; }
+function pickerHtml(i) {
+  var h = '<div class="card pick"><div class="mtop"><h2>Übung wählen</h2><button class="link" data-act="bclose">Schließen</button></div>';
+  var noMach = Object.keys(EX).filter(function (k) { return !EX[k].m; });
+  SECTIONS.forEach(function (sc) {
+    if (sc[0] === "Cardio") return;
+    var items = [];
+    sc[1].forEach(function (mid) {
+      var m = MACHINES[mid]; if (!m) return;
+      var exs = Object.keys(EX).filter(function (k) { return EX[k].m === mid; });
+      if (exs.length) exs.forEach(function (k) { items.push({ id: k, name: EX[k].name, mach: m.name }); });
+      else items.push({ id: "x_" + mid, name: m.name, mach: "", m: mid });
+    });
+    h += '<details class="mach" data-od="pk-' + esc(sc[0]) + '"' + (openSet["pk-" + sc[0]] ? " open" : "") + '><summary><span><b>' + esc(sc[0]) + '</b></span><span>' + items.length + ' \u25be</span></summary><div class="plist">' +
+      items.map(function (it) {
+        return '<button class="pbtn" data-act="badd" data-i="' + i + '" data-id="' + esc(it.id) + '"' + (it.m ? ' data-m="' + esc(it.m) + '"' : '') + '>' + esc(it.name) + (it.mach && it.mach !== it.name ? '<small>' + esc(it.mach) + '</small>' : '') + '</button>';
+      }).join("") + '</div></details>';
+  });
+  if (noMach.length) {
+    h += '<details class="mach" data-od="pk-frei"' + (openSet["pk-frei"] ? " open" : "") + '><summary><span><b>Ohne Gerät</b></span><span>' + noMach.length + ' \u25be</span></summary><div class="plist">' +
+      noMach.map(function (k) { return '<button class="pbtn" data-act="badd" data-i="' + i + '" data-id="' + esc(k) + '">' + esc(EX[k].name) + '</button>'; }).join("") + '</div></details>';
+  }
+  return h + '</div>';
+}
+function viewBuilder() {
+  var h = '<div class="titlerow"><div><h1>Plan bauen</h1><div class="small muted">Tage und Übungen aus den Geräten des Studios zusammenstellen.</div></div></div>';
+  h += '<div class="field bfield"><label for="b-sub">Beschreibung</label><input type="text" id="b-sub" data-bsub="1" value="' + esc(bld.sub) + '" placeholder="z. B. 3× pro Woche, Ganzkörper"></div>';
+  h += '<div class="field bfield"><label for="b-hint">Hinweis oben im Plan (optional)</label><input type="text" id="b-hint" data-bhint="1" value="' + esc(bld.hint) + '" placeholder="z. B. Schmerzregel oder Aufwärmen"></div>';
+  bld.days.forEach(function (d, i) {
+    h += '<section class="card bday"><div class="bhead"><div class="field grow"><label for="b-t' + i + '">Tag ' + (i + 1) + '</label><input type="text" id="b-t' + i + '" data-bt="' + i + '" value="' + esc(d.title) + '"></div>' +
+      (bld.days.length > 1 ? '<button class="del" data-act="bdelday" data-i="' + i + '">Tag löschen</button>' : '') + '</div>';
+    d.ex.forEach(function (id, j) {
+      var e = bex(id), r = d.over[id] || [e.lo, e.hi], k = i + "|" + j;
+      h += '<div class="bex"><div class="bexh"><b>' + (j + 1) + '. ' + esc(e.name) + '</b><span class="bbtns">' +
+        '<button data-act="bmove" data-i="' + i + '" data-j="' + j + '" data-d="-1" aria-label="Nach oben"' + (j === 0 ? ' disabled' : '') + '>\u2191</button>' +
+        '<button data-act="bmove" data-i="' + i + '" data-j="' + j + '" data-d="1" aria-label="Nach unten"' + (j === d.ex.length - 1 ? ' disabled' : '') + '>\u2193</button>' +
+        '<button data-act="bdelex" data-i="' + i + '" data-j="' + j + '" aria-label="Übung entfernen">\u00d7</button></span></div>' +
+        '<div class="brow"><div class="rngs"><label class="sr" for="lo-' + k + '">Wiederholungen von</label><input class="rng" type="text" inputmode="numeric" id="lo-' + k + '" data-blo="' + k + '" value="' + r[0] + '"> bis <label class="sr" for="hi-' + k + '">Wiederholungen bis</label><input class="rng" type="text" inputmode="numeric" id="hi-' + k + '" data-bhi="' + k + '" value="' + r[1] + '"> Wdh</div>' +
+        '<input class="btip" type="text" id="tip-' + k + '" data-btip="' + k + '" aria-label="Hinweis zur Übung" placeholder="Hinweis (optional)" value="' + esc(d.tips[id] || "") + '"></div></div>';
+    });
+    h += bpick === i ? pickerHtml(i) : '<button class="btn" data-act="bpick" data-i="' + i + '">+ Übung hinzufügen</button>';
+    h += '</section>';
+  });
+  if (bld.days.length < 7) h += '<button class="btn" data-act="baddday">+ Trainingstag</button>';
+  h += '<div class="btns"><button class="btn fill" data-act="bsave">Plan speichern</button><button class="btn" data-act="bcancel">Abbrechen</button></div><div class="msg">' + esc(bmsg) + '</div>';
+  return h;
 }
 function viewCustomEmpty() {
   return '<div class="titlerow"><div><h1>Mein Plan</h1><div class="small muted">Noch kein eigener Plan geladen</div></div></div>' + progsHtml() + customCard() +
@@ -914,6 +981,7 @@ function exOpen(id, p, w) {
 }
 function resetOpen() { Object.keys(openSet).forEach(function (k) { if (k.indexOf("e-") === 0) delete openSet[k]; }); }
 function viewTrain() {
+  if (bld) return viewBuilder();
   if (S.prog === "mein" && !S.custom) return viewCustomEmpty();
   var p = S.plan, w = S.week, plan = PLANS[p], ids = plan.ex;
   var total = ids.length, done = countDone(p, w), mobKey = p + "|" + w;
@@ -1118,6 +1186,7 @@ function render() {
   applyProg();
   app.setAttribute("data-plan", (PLANS[S.plan] || {}).c || "A");
   app.innerHTML = '<div class="wrap">' + (tab === "train" ? viewTrain() : tab === "cardio" ? viewCardio() : tab === "machines" ? viewMachines() : viewHistory()) + '</div>';
+  if (typeof timerEl === "function" && document.getElementById("timer")) { if (bld && tab === "train") timerEl().hidden = true; else if (tab === "train" && timerEl().hidden && !tInt) idleTimer(); }
   document.getElementById("nav").innerHTML = NAV.map(function (n) { return '<button data-act="tab" data-t="' + n[0] + '"' + (n[0] === tab ? ' aria-current="page"' : '') + '>' + n[1] + '</button>'; }).join("");
 }
 
@@ -1166,6 +1235,45 @@ document.addEventListener("click", function (ev) {
     if (cplanDel) { S.custom = null; S.prog = "3"; S.plan = "A"; cplanDel = false; planMsg = ""; touch(); } else cplanDel = true;
     render();
   }
+  else if (a === "bstart") {
+    var cu = S.custom;
+    bld = cu ? { sub: cu.sub || "", hint: cu.hint || "", ex: JSON.parse(JSON.stringify(cu.ex || {})), days: JSON.parse(JSON.stringify(cu.days)) }
+             : { sub: "", hint: "", ex: {}, days: [{ title: "Tag 1", sub: "", ex: [], over: {}, tips: {} }] };
+    bpick = null; bmsg = ""; render(); window.scrollTo(0, 0);
+  }
+  else if (a === "bcancel") { bld = null; bpick = null; render(); window.scrollTo(0, 0); }
+  else if (a === "baddday") { if (bld.days.length < 7) bld.days.push({ title: "Tag " + (bld.days.length + 1), sub: "", ex: [], over: {}, tips: {} }); render(); }
+  else if (a === "bdelday") { if (bld.days.length > 1) { bld.days.splice(+b.dataset.i, 1); bpick = null; } render(); }
+  else if (a === "bpick") { bpick = +b.dataset.i; render(); }
+  else if (a === "bclose") { bpick = null; render(); }
+  else if (a === "badd") {
+    var bd = bld.days[+b.dataset.i], bid = b.dataset.id;
+    if (!EX[bid] && !(bld.ex && bld.ex[bid]) && b.dataset.m && MACHINES[b.dataset.m]) { bld.ex = bld.ex || {}; bld.ex[bid] = { name: MACHINES[b.dataset.m].name, lo: 8, hi: 12, m: b.dataset.m }; }
+    if (bd.ex.indexOf(bid) < 0 && bd.ex.length < 12) bd.ex.push(bid);
+    bpick = null; render();
+  }
+  else if (a === "bmove") {
+    var md = bld.days[+b.dataset.i], mj = +b.dataset.j, mk = mj + +b.dataset.d;
+    if (mk >= 0 && mk < md.ex.length) { var tmp = md.ex[mj]; md.ex[mj] = md.ex[mk]; md.ex[mk] = tmp; }
+    render();
+  }
+  else if (a === "bdelex") {
+    var xd = bld.days[+b.dataset.i], xid = xd.ex[+b.dataset.j];
+    xd.ex.splice(+b.dataset.j, 1); delete xd.over[xid]; delete xd.tips[xid]; render();
+  }
+  else if (a === "bsave") {
+    var used = {}, empty = false;
+    bld.days.forEach(function (d) { if (!d.ex.length) empty = true; d.ex.forEach(function (id) { if (bld.ex && bld.ex[id]) used[id] = bld.ex[id]; }); });
+    if (empty) { bmsg = "Jeder Tag braucht mindestens eine Übung."; render(); return; }
+    var pl = { sub: bld.sub, hint: bld.hint, ex: used, days: bld.days.map(function (d) { return { title: d.title || "Tag", sub: d.sub || "", ex: d.ex, over: d.over, tips: d.tips }; }) };
+    var pr2 = parseCustom(JSON.stringify(pl));
+    if (!pr2.ok) { bmsg = pr2.msg; render(); return; }
+    S.custom = pr2.plan; S.prog = "mein"; S.plan = "m1"; bld = null; bpick = null; planMsg = "Plan gespeichert."; resetOpen(); touch(); render(); window.scrollTo(0, 0);
+  }
+  else if (a === "copyplan") {
+    var ptxt = JSON.stringify(S.custom);
+    (navigator.clipboard ? navigator.clipboard.writeText(ptxt) : Promise.reject()).then(function () { planMsg = "Plantext kopiert."; render(); }, function () { planText = ptxt; planMsg = "Text unten markieren und kopieren."; render(); });
+  }
   else if (a === "cdev") { cdev = b.dataset.d; render(); }
   else if (a === "cpreset") { CF.min = b.dataset.m; cmsg = ""; render(); }
   else if (a === "cwatch") {
@@ -1195,6 +1303,17 @@ document.addEventListener("input", function (ev) {
   else if (t.dataset.set) { S.setup[t.dataset.set] = t.value; touch(); }
   else if (t.dataset.cf) CF[t.dataset.cf] = t.value;
   else if (t.id === "planbox") planText = t.value;
+  else if (t.dataset.bsub) bld.sub = t.value;
+  else if (t.dataset.bhint) bld.hint = t.value;
+  else if (t.dataset.bt !== undefined) bld.days[+t.dataset.bt].title = t.value;
+  else if (t.dataset.btip) { var tp = t.dataset.btip.split("|"), td = bld.days[+tp[0]], tid = td.ex[+tp[1]]; if (t.value.trim()) td.tips[tid] = t.value; else delete td.tips[tid]; }
+  else if (t.dataset.blo || t.dataset.bhi) {
+    var rk = (t.dataset.blo || t.dataset.bhi).split("|"), rd = bld.days[+rk[0]], rid = rd.ex[+rk[1]], re = bex(rid), cur = rd.over[rid] || [re.lo, re.hi], rv = parseInt(t.value, 10);
+    if (isFinite(rv) && rv >= 1 && rv <= 100) {
+      cur = t.dataset.blo ? [rv, cur[1]] : [cur[0], rv];
+      if (cur[0] <= cur[1]) { if (cur[0] === re.lo && cur[1] === re.hi) delete rd.over[rid]; else rd.over[rid] = cur; }
+    }
+  }
 });
 document.addEventListener("toggle", function (ev) { var k = ev.target.dataset && ev.target.dataset.od; if (k) openSet[k] = ev.target.open; }, true);
 
