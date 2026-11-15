@@ -208,6 +208,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .progbtn { min-height: 46px; border: 2px solid var(--line); background: var(--surface); border-radius: 12px; font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: .02em; text-transform: uppercase; }
 .progbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .progdesc { margin: 0; }
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.lvbtn { min-height: 42px; border: 2px solid var(--line); background: var(--surface); border-radius: 12px; font-weight: 600; font-size: 14px; padding: 0 4px; }
+.lvbtn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .tip { font-size: 13px; line-height: 1.35; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
 /* plan builder */
 .bday { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
@@ -649,6 +652,10 @@ var EX = {
   dip:     { name: "Seated Dip", lo: 10, hi: 15, m: "dip" },
   tripush: { name: "Trizepsdrücken am Kabelzug", lo: 10, hi: 15, m: "cable" },
   knees:   { name: "Vertical Knees Up", lo: 8, hi: 15, m: "dip2" },
+  camber:    { name: "Camber Curl", lo: 10, hi: 15, m: "camber" },
+  bumperhalo:{ name: "Plate Halo mit Bumper Plate", lo: 8, hi: 12, m: "bumper", per: "je Richtung" },
+  bumperpress:{ name: "Plate Press mit Bumper Plate", lo: 10, hi: 15, m: "bumper" },
+  bumpergoblet:{ name: "Goblet Squat mit Bumper Plate", lo: 8, hi: 12, m: "bumper" },
   /* Kurzhanteln */
   dbbench:   { name: "KH-Bankdrücken", lo: 8, hi: 12, m: "adjbench" },
   dbincline: { name: "KH-Schrägbankdrücken", lo: 8, hi: 12, m: "adjbench" },
@@ -716,6 +723,57 @@ var PROGRAMS = {
             over: { linpress: [10, 15], legcurl: [12, 15] } }
   } }
 };
+/* Stufen Anfänger, Mittel, Fortgeschritten: Mittel ist der Standardplan, die anderen haben eigene Tage mit Präfix. */
+var LEVELS = {
+  a: { name: "Anfänger", desc: "Weniger Übungen, nur Maschinen, 2 Sätze mit 10–15 Wiederholungen." },
+  m: { name: "Mittel", desc: "Standardplan mit 3 Sätzen pro Übung." },
+  f: { name: "Fortgeschritten", desc: "Mehr Übungen, freie Gewichte, 4 Sätze, schwerere Grundübungen." }
+};
+function lv(k, prefix, o) {
+  var base = PROGRAMS[k].days, out = {};
+  Object.keys(base).forEach(function (bk) {
+    var b = base[bk], s = o.days[bk];
+    out[prefix + bk] = { tab: b.tab, c: b.c, title: b.title, sub: s.sub || b.sub, ex: s.ex, over: s.over || {}, sets: o.sets, reps: o.reps || null };
+  });
+  return out;
+}
+PROGRAMS["3"].levels = {
+  a: lv("3", "a:", { sets: 2, reps: [10, 15], days: {
+    A: { sub: "Brust, Rücken, Beine", ex: ["chest","vrow","legpress","lat","abs"] },
+    B: { sub: "Brust, Rücken, Schulter", ex: ["vchest","latcable","legcurl","lateral","bicep"] },
+    C: { sub: "Schulter, Rücken, Beine", ex: ["shoulder","vrow","legext","thrust","tripush"] } } }),
+  f: lv("3", "f:", { sets: 4, days: {
+    A: { sub: "Brust, Rücken, Beine schwer", ex: ["bbbench","bbrow","bbsquat","lat","lateral","szcurl","abs"], over: { bbbench: [5, 8], bbrow: [6, 10], bbsquat: [5, 8] } },
+    B: { sub: "Obere Brust, Rücken, Kreuzheben", ex: ["incline","tbar","bbdead","dbshoulder","latcable","szskull","pallof"], over: { incline: [6, 10], bbdead: [3, 6] } },
+    C: { sub: "Kurzhanteln, Beine, Rumpf", ex: ["dbincline","dbrow","hack","rdl","dblateral","dbhammer","knees"] } } })
+};
+PROGRAMS["4"].levels = {
+  a: lv("4", "a:", { sets: 2, reps: [10, 15], days: {
+    o1: { ex: ["chest","vrow","shoulder","lat","bicep"] },
+    u1: { ex: ["legpress","legcurl","legext","calf","abs"] },
+    o2: { ex: ["vchest","latcable","lateral","rdelt","tripush"] },
+    u2: { ex: ["linpress","thrust","adduct","calf","pallof"] } } }),
+  f: lv("4", "f:", { sets: 4, days: {
+    o1: { ex: ["bbbench","bbrow","bbohp","lat","dbincline","szcurl","dip"], over: { bbbench: [5, 8], bbrow: [6, 10], bbohp: [5, 8] } },
+    u1: { ex: ["bbsquat","rdl","legext","legcurl","calf","abs","backext"], over: { bbsquat: [5, 8], rdl: [5, 8] } },
+    o2: { ex: ["incline","tbar","dbshoulder","latcable","dblateral","rdelt","szskull"] },
+    u2: { ex: ["hack","bbthrust","dblunge","adduct","legcurl","calf","torso"] } } })
+};
+PROGRAMS["5"].levels = {
+  a: lv("5", "a:", { sets: 2, reps: [10, 15], days: {
+    push: { ex: ["chest","shoulder","lateral","dip","tripush"] },
+    pull: { ex: ["lat","vrow","rdelt","bicep","preacher"] },
+    legs: { ex: ["legpress","legext","legcurl","calf","adduct"] },
+    up:   { sub: "Rücken, Schulter, Rumpf", ex: ["vchest","latcable","lateral","knees","bicep"] },
+    low:  { sub: "Gesäß, Rücken, Bauch", ex: ["linpress","thrust","backext","abs","pallof"] } } }),
+  f: lv("5", "f:", { sets: 4, days: {
+    push: { ex: ["bbbench","incline","bbohp","dblateral","dip","szskull","tripush"], over: { bbbench: [5, 8], bbohp: [5, 8] } },
+    pull: { ex: ["lat","bbrow","tbar","rdelt","szcurl","dbhammer","dbrow"], over: { bbrow: [6, 10] } },
+    legs: { ex: ["bbsquat","rdl","hack","legext","legcurl","calf","adduct"], over: { bbsquat: [5, 8], rdl: [5, 8] } },
+    up:   { sub: "Kurzhanteln und Kabel", ex: ["dbbench","latcable","dbshoulder","dblateral","rfly","knees","camber"] },
+    low:  { sub: "Gesäß, Rücken, Rumpf", ex: ["linpress","bbthrust","dblunge","backext","legcurl","abs","torso"] } } })
+};
+function setRows(n) { var r = []; for (var i = 0; i <= (n || 3); i++) r.push(i); return r; }
 var PLANS = PROGRAMS["3"].days;
 var cplanDel = false, planText = "", planMsg = "";
 var bld = null, bpick = null, bmsg = "";
@@ -723,7 +781,7 @@ var bld = null, bpick = null, bmsg = "";
 function buildCustom(c) {
   var days = {}, cols = ["A", "B", "C"];
   c.days.forEach(function (d, i) {
-    days["m" + (i + 1)] = { tab: String(i + 1), c: cols[i % 3], title: d.title, sub: d.sub || "", ex: d.ex, over: d.over || {}, tips: d.tips || {} };
+    days["m" + (i + 1)] = { tab: String(i + 1), c: cols[i % 3], title: d.title, sub: d.sub || "", ex: d.ex, over: d.over || {}, tips: d.tips || {}, sets: d.sets || 3 };
   });
   return { name: "Mein Plan", sub: c.sub || "Eigener Plan", hint: c.hint || "", days: days };
 }
@@ -734,7 +792,8 @@ function applyProg() {
   } else delete PROGRAMS.mein;
   if (S.prog === "mein" && !S.custom) { PLANS = {}; return; }
   if (!PROGRAMS[S.prog]) S.prog = "3";
-  PLANS = PROGRAMS[S.prog].days;
+  var pg = PROGRAMS[S.prog];
+  PLANS = (pg.levels && pg.levels[S.level]) || pg.days;
   if (!PLANS[S.plan]) S.plan = Object.keys(PLANS)[0];
 }
 function isNum(x) { return typeof x === "number" && isFinite(x) && x >= 1 && x <= 100; }
@@ -758,7 +817,7 @@ function parseCustom(text) {
     var over = {}, tips = {};
     for (id in (d.over || {})) if (d.ex.indexOf(id) >= 0 && Array.isArray(d.over[id]) && isNum(d.over[id][0]) && isNum(d.over[id][1])) over[id] = [d.over[id][0], d.over[id][1]];
     for (id in (d.tips || {})) if (d.ex.indexOf(id) >= 0 && typeof d.tips[id] === "string") tips[id] = d.tips[id].slice(0, 240);
-    days.push({ title: d.title.slice(0, 40), sub: typeof d.sub === "string" ? d.sub.slice(0, 80) : "", ex: d.ex.slice(), over: over, tips: tips });
+    days.push({ title: d.title.slice(0, 40), sub: typeof d.sub === "string" ? d.sub.slice(0, 80) : "", ex: d.ex.slice(), over: over, tips: tips, sets: (isNum(d.sets) && d.sets <= 4) ? Math.round(d.sets) : 3 });
   }
   return { ok: true, plan: { sub: typeof o.sub === "string" ? o.sub.slice(0, 120) : "Eigener Plan", hint: typeof o.hint === "string" ? o.hint.slice(0, 400) : "", ex: exs, days: days } };
 }
@@ -767,7 +826,12 @@ function progsHtml() {
     return '<button class="progbtn" data-act="prog" data-k="' + k + '" aria-pressed="' + (k === S.prog) + '">' + (k === "mein" ? "Mein Plan" : k + "×") + '</button>';
   }).join("") + '</div>';
   var pr = PROGRAMS[S.prog];
-  h += '<p class="small muted progdesc">' + (pr ? esc((S.prog === "mein" ? "" : pr.name + ": ") + pr.sub) : 'Eigener, angepasster Plan. Er ist nicht Teil der App und wird nur bei dir gespeichert.') + '</p>';
+  if (pr && pr.levels) {
+    h += '<div class="levels" role="group" aria-label="Stufe">' + ["a", "m", "f"].map(function (k) {
+      return '<button class="lvbtn" data-act="lvl" data-k="' + k + '" aria-pressed="' + (k === S.level) + '">' + esc(LEVELS[k].name) + '</button>';
+    }).join("") + '</div>';
+  }
+  h += '<p class="small muted progdesc">' + (pr ? esc((S.prog === "mein" ? "" : pr.name + ": ") + pr.sub + (pr.levels ? ". " + LEVELS[S.level].desc : "")) : 'Eigener, angepasster Plan. Er ist nicht Teil der App und wird nur bei dir gespeichert.') + '</p>';
   if (pr && pr.hint) h += '<div class="tip">' + esc(pr.hint) + '</div>';
   return h;
 }
@@ -812,7 +876,7 @@ function viewBuilder() {
   h += '<div class="field bfield"><label for="b-hint">Hinweis oben im Plan (optional)</label><input type="text" id="b-hint" data-bhint="1" value="' + esc(bld.hint) + '" placeholder="z. B. Schmerzregel oder Aufwärmen"></div>';
   bld.days.forEach(function (d, i) {
     h += '<section class="card bday"><div class="bhead"><div class="field grow"><label for="b-t' + i + '">Tag ' + (i + 1) + '</label><input type="text" id="b-t' + i + '" data-bt="' + i + '" value="' + esc(d.title) + '"></div>' +
-      (bld.days.length > 1 ? '<button class="del" data-act="bdelday" data-i="' + i + '">Tag löschen</button>' : '') + '</div>';
+      '<div class="field" style="width:72px"><label for="b-s' + i + '">Sätze</label><input type="text" inputmode="numeric" id="b-s' + i + '" data-bsets="' + i + '" value="' + (d.sets || 3) + '"></div>' + (bld.days.length > 1 ? '<button class="del" data-act="bdelday" data-i="' + i + '">Tag löschen</button>' : '') + '</div>';
     d.ex.forEach(function (id, j) {
       var e = bex(id), r = d.over[id] || [e.lo, e.hi], k = i + "|" + j;
       h += '<div class="bex"><div class="bexh"><b>' + (j + 1) + '. ' + esc(e.name) + '</b><span class="bbtns">' +
@@ -834,7 +898,8 @@ function viewCustomEmpty() {
     '<div class="top"><div class="brand">Kraftwerk24 \u00b7 Mittweida</div><div class="sync" id="sync">' + esc(statusText) + '</div></div>';
 }
 function exOf(id, p) {
-  var e = EX[id], o = PLANS[p] && PLANS[p].over && PLANS[p].over[id];
+  var e = EX[id], d = PLANS[p] || {}, o = d.over && d.over[id];
+  if (!o && d.reps && !e.per) o = d.reps;
   return o ? Object.assign({}, e, { lo: o[0], hi: o[1] }) : e;
 }
 
@@ -845,7 +910,7 @@ var tab = "train";
 var openSet = {};
 var statusText = "lokal gespeichert";
 
-function fresh() { return { cardio: [], cstart: 0, rest: 90, week: 1, plan: "A", prog: "3", custom: null, logs: {}, done: {}, mob: {}, notes: {}, setup: {}, ts: 0 }; }
+function fresh() { return { cardio: [], cstart: 0, rest: 90, week: 1, plan: "A", prog: "3", level: "m", custom: null, logs: {}, done: {}, mob: {}, notes: {}, setup: {}, ts: 0 }; }
 function norm(o) {
   var f = fresh();
   if (!o || typeof o !== "object") return f;
@@ -914,8 +979,8 @@ function blankSet() { return { kg: null, reps: null }; }
 /* Satz 0 ist der optionale Aufwärmsatz, Satz 1 bis 3 sind die Arbeitssätze. Ältere Einträge (kg, reps) zählen als Satz 1. */
 function getSets(ex, w) {
   var l = (S.logs[ex] && S.logs[ex][w]) || {}, out = [], i;
-  if (Array.isArray(l.sets)) { for (i = 0; i < 4; i++) out.push(Object.assign(blankSet(), l.sets[i])); }
-  else out = [blankSet(), { kg: l.kg == null ? null : l.kg, reps: l.reps == null ? null : l.reps }, blankSet(), blankSet()];
+  if (Array.isArray(l.sets)) { for (i = 0; i < 5; i++) out.push(Object.assign(blankSet(), l.sets[i])); }
+  else out = [blankSet(), { kg: l.kg == null ? null : l.kg, reps: l.reps == null ? null : l.reps }, blankSet(), blankSet(), blankSet()];
   return out;
 }
 function setSet(ex, w, i, patch) {
@@ -1089,7 +1154,7 @@ function exCard(id, n, p, w) {
     '<div class="exinfo"><div class="exname">' + esc(e.name) + '</div><div class="exline">' + esc(line) + '</div></div><span class="chev" aria-hidden="true">\u25be</span>' +
     '<button class="check" data-act="done" data-ex="' + id + '" aria-pressed="' + isDone + '" aria-label="\u00dcbung erledigt">\u2713</button></summary><div class="exbody"><div class="exmeta">' + meta + '</div>' + (PLANS[p].tips && PLANS[p].tips[id] ? '<div class="tip">' + esc(PLANS[p].tips[id]) + '</div>' : '');
   h += '<div class="sets"><div class="setrow head"><span></span><span>Gewicht (kg)</span><span>Wdh</span></div>';
-  [0, 1, 2, 3].forEach(function (i) {
+  setRows(PLANS[p].sets).forEach(function (i) {
     var st = sets[i], ph = phKg(id, w, i), nm = i === 0 ? 'Aufw\u00e4rmsatz' : 'Satz ' + i;
     h += '<div class="setrow' + (i === 0 ? ' warm' : '') + '"><span class="setlbl">' + (i === 0 ? 'Aufw\u00e4rmen<small>optional</small>' : 'Satz ' + i) + '</span>' +
       '<div class="kg"><button data-act="kg" data-ex="' + id + '" data-i="' + i + '" data-d="-2.5" aria-label="' + nm + ' 2,5 kg weniger">\u2212</button>' +
@@ -1281,6 +1346,7 @@ document.addEventListener("click", function (ev) {
     if (cplanDel) { S.custom = null; S.prog = "3"; S.plan = "A"; cplanDel = false; planMsg = ""; touch(); } else cplanDel = true;
     render();
   }
+  else if (a === "lvl") { S.level = b.dataset.k; applyProg(); S.plan = Object.keys(PLANS)[0]; resetOpen(); touch(); render(); }
   else if (a === "bstart") {
     var cu = S.custom;
     bld = cu ? { sub: cu.sub || "", hint: cu.hint || "", ex: JSON.parse(JSON.stringify(cu.ex || {})), days: JSON.parse(JSON.stringify(cu.days)) }
@@ -1288,7 +1354,7 @@ document.addEventListener("click", function (ev) {
     bpick = null; bmsg = ""; render(); window.scrollTo(0, 0);
   }
   else if (a === "bcancel") { bld = null; bpick = null; render(); window.scrollTo(0, 0); }
-  else if (a === "baddday") { if (bld.days.length < 7) bld.days.push({ title: "Tag " + (bld.days.length + 1), sub: "", ex: [], over: {}, tips: {} }); render(); }
+  else if (a === "baddday") { if (bld.days.length < 7) bld.days.push({ title: "Tag " + (bld.days.length + 1), sub: "", ex: [], over: {}, tips: {}, sets: 3 }); render(); }
   else if (a === "bdelday") { if (bld.days.length > 1) { bld.days.splice(+b.dataset.i, 1); bpick = null; } render(); }
   else if (a === "bpick") { bpick = +b.dataset.i; render(); }
   else if (a === "bclose") { bpick = null; render(); }
@@ -1311,7 +1377,7 @@ document.addEventListener("click", function (ev) {
     var used = {}, empty = false;
     bld.days.forEach(function (d) { if (!d.ex.length) empty = true; d.ex.forEach(function (id) { if (bld.ex && bld.ex[id]) used[id] = bld.ex[id]; }); });
     if (empty) { bmsg = "Jeder Tag braucht mindestens eine Übung."; render(); return; }
-    var pl = { sub: bld.sub, hint: bld.hint, ex: used, days: bld.days.map(function (d) { return { title: d.title || "Tag", sub: d.sub || "", ex: d.ex, over: d.over, tips: d.tips }; }) };
+    var pl = { sub: bld.sub, hint: bld.hint, ex: used, days: bld.days.map(function (d) { return { title: d.title || "Tag", sub: d.sub || "", ex: d.ex, over: d.over, tips: d.tips, sets: d.sets || 3 }; }) };
     var pr2 = parseCustom(JSON.stringify(pl));
     if (!pr2.ok) { bmsg = pr2.msg; render(); return; }
     S.custom = pr2.plan; S.prog = "mein"; S.plan = "m1"; bld = null; bpick = null; planMsg = "Plan gespeichert."; resetOpen(); touch(); render(); window.scrollTo(0, 0);
@@ -1352,6 +1418,7 @@ document.addEventListener("input", function (ev) {
   else if (t.dataset.bsub) bld.sub = t.value;
   else if (t.dataset.bhint) bld.hint = t.value;
   else if (t.dataset.bt !== undefined) bld.days[+t.dataset.bt].title = t.value;
+  else if (t.dataset.bsets !== undefined) { var sv = parseInt(t.value, 10); if (isFinite(sv) && sv >= 1 && sv <= 4) bld.days[+t.dataset.bsets].sets = sv; }
   else if (t.dataset.btip) { var tp = t.dataset.btip.split("|"), td = bld.days[+tp[0]], tid = td.ex[+tp[1]]; if (t.value.trim()) td.tips[tid] = t.value; else delete td.tips[tid]; }
   else if (t.dataset.blo || t.dataset.bhi) {
     var rk = (t.dataset.blo || t.dataset.bhi).split("|"), rd = bld.days[+rk[0]], rid = rd.ex[+rk[1]], re = bex(rid), cur = rd.over[rid] || [re.lo, re.hi], rv = parseInt(t.value, 10);
