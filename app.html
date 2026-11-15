@@ -549,8 +549,12 @@ var MACHINES = {
               info: "Mehrere Stationen an Kabeltürmen. Eine Station hat ein Rücken- oder Brustpolster, der Griff wird oben eingehängt. Zwei Stationen haben eine Einhängung oben und unten für den Griff. Dazu gibt es eine Bank mit Fußstützen am Kabelturm, vermutlich zum Rudern. Zwei Kabeltürme sind verbunden und haben eine Klimmzugstange sowie rechts und links höhenverstellbare Kabelrollen. Verschiedene Griffe und Stangen hängen an einem Ständer." },
   latcable: { name: "Lat Pulldown am Kabelturm", muscle: "Latissimus",
               info: "Zwei getrennte Lat-Pulldown-Plätze am Kabelturm, jeweils mit Sitz und Oberschenkelpolstern." },
-  press2:   { name: "Freihantel", muscle: "Kurzhanteln, Langhanteln, SZ-Stangen",
-              info: "Kurzhanteln von 2,5 bis 50 kg in 2,5-kg-Schritten (Marke Praenx), jede Größe doppelt als Paar. Dazu ein Ständer mit fest beladenen SZ-Stangen, auf den Scheiben sind 10 bis 30 kg zu lesen, und ein Langhantel-Rack." },
+  press2:   { name: "Kurzhanteln", muscle: "Kurzhantel-Übungen",
+              info: "Kurzhanteln von 2,5 bis 50 kg in 2,5-kg-Schritten (Marke Praenx), jede Größe doppelt als Paar, in Ständern an der Wand. Für Übungen im Stehen, Sitzen oder an der Bank." },
+  rack:     { name: "Langhantel und Rack", muscle: "Langhantel-Übungen",
+              info: "Langhantel im Rack zum Kniebeugen, Rudern, Schulterdrücken und Kreuzheben. Die Scheiben legst du selbst auf, Gummi- und Bumper-Scheiben stehen an den Ständern." },
+  szbar:    { name: "SZ-Stangen", muscle: "Bizeps, Trizeps",
+              info: "Ständer mit fest beladenen SZ-Stangen, auf den Scheiben sind 10 bis 30 kg zu lesen. Für Curls und Stirndrücken." },
   fly:      { name: "Butterfly", muscle: "Brust, hintere Schulter",
               info: "Doppelgerät, am Gerät beschriftet mit Rear Delt Pec Fly. Laut Aufkleber nutzt du für die hintere Schulter (Rear Delt) die oberen Griffe und für die Brust (Pec Fly) die unteren Griffe. Zum Zeitpunkt des Fotos hing ein Schild Gerät defekt daran.",
               stack: STACK_FLY },
@@ -604,10 +608,10 @@ var MACHINES = {
 var SECTIONS = [
   ["Kraftstation", ["legcurl","lateral","abs","bicep","legext","abductor","torso","legpress","shoulder","vchest","row","dip","fly","dip2","preacher","backext"]],
   ["Kabelzug", ["cable","latcable"]],
-  ["Plate-loaded und freie Gewichte", ["chest","pulldown","camber","tbar","hack","hipthrust","calf","linpress","press2","flatbench","inclinebench","decline","adjbench","smith"]],
+  ["Plate-loaded Maschinen", ["chest","pulldown","camber","tbar","hack","hipthrust","calf","linpress"]],
+  ["Freihanteln und Zubehör", ["press2","rack","szbar","flatbench","inclinebench","decline","adjbench","smith","plates","bumper"]],
   ["Cardio", ["run","bike","recum","cross","airbike","rower"]],
-  ["Funktionell", ["sandbag","wallball","kettle","sprint"]],
-  ["Zubehör", ["plates","bumper"]]
+  ["Funktionell", ["sandbag","wallball","kettle","sprint"]]
 ];
 
 /* Übungen. reps = Zielbereich aus deinem Plan. */
@@ -625,7 +629,7 @@ var EX = {
   thrust:  { name: "Hip Thrust / Gesäßbrücke", lo: 8, hi: 12, m: "hipthrust" },
   rfly:    { name: "Reverse Fly am Kabelzug", lo: 12, hi: 20, m: "cable" },
   pallof:  { name: "Pallof Press am Kabelzug", lo: 10, hi: 15, m: "cable", per: "je Seite" },
-  rdl:     { name: "Rumänisches Kreuzheben (RDL)", lo: 6, hi: 10, m: null },
+  rdl:     { name: "Rumänisches Kreuzheben (RDL)", lo: 6, hi: 10, m: "press2" },
   tri:     { name: "Seated Dip oder Trizepsdrücken", lo: 10, hi: 15, m: "dip" },
   legpress:{ name: "Leg Press", lo: 8, hi: 12, m: "legpress" },
   linpress:{ name: "Linear Leg Press", lo: 8, hi: 12, m: "linpress" },
@@ -644,7 +648,49 @@ var EX = {
   preacher:{ name: "Preacher Curl", lo: 10, hi: 15, m: "preacher" },
   dip:     { name: "Seated Dip", lo: 10, hi: 15, m: "dip" },
   tripush: { name: "Trizepsdrücken am Kabelzug", lo: 10, hi: 15, m: "cable" },
-  knees:   { name: "Vertical Knees Up", lo: 8, hi: 15, m: "dip2" }
+  knees:   { name: "Vertical Knees Up", lo: 8, hi: 15, m: "dip2" },
+  /* Kurzhanteln */
+  dbbench:   { name: "KH-Bankdrücken", lo: 8, hi: 12, m: "adjbench" },
+  dbincline: { name: "KH-Schrägbankdrücken", lo: 8, hi: 12, m: "adjbench" },
+  dbfly:     { name: "KH-Fliegende", lo: 10, hi: 15, m: "adjbench" },
+  dbpullover:{ name: "KH-Pullover", lo: 10, hi: 15, m: "adjbench" },
+  dbshoulder:{ name: "KH-Schulterdrücken", lo: 8, hi: 12, m: "adjbench" },
+  dbtri:     { name: "KH-Trizepsstrecken über Kopf", lo: 10, hi: 15, m: "adjbench" },
+  dbrow:     { name: "Einarmiges KH-Rudern an der Bank", lo: 8, hi: 12, m: "adjbench", per: "je Seite" },
+  dblateral: { name: "KH-Seitheben", lo: 12, hi: 20, m: "press2" },
+  dbrdelt:   { name: "KH-Reverse-Fly vorgebeugt", lo: 12, hi: 20, m: "press2" },
+  dbcurl:    { name: "KH-Curls", lo: 10, hi: 15, m: "press2" },
+  dbhammer:  { name: "Hammer Curls", lo: 10, hi: 15, m: "press2" },
+  dbgoblet:  { name: "Goblet Squat mit Kurzhantel", lo: 8, hi: 12, m: "press2" },
+  dblunge:   { name: "KH-Ausfallschritte", lo: 8, hi: 12, m: "press2", per: "je Seite" },
+  /* Langhantel und SZ-Stange */
+  bbbench:   { name: "Langhantel-Bankdrücken", lo: 6, hi: 10, m: "flatbench" },
+  bbdecline: { name: "Decline-Bankdrücken", lo: 8, hi: 12, m: "decline" },
+  bbthrust:  { name: "Langhantel-Hip-Thrust an der Bank", lo: 8, hi: 12, m: "adjbench" },
+  bbrow:     { name: "Langhantel-Rudern vorgebeugt", lo: 8, hi: 12, m: "rack" },
+  bbsquat:   { name: "Langhantel-Kniebeuge", lo: 6, hi: 10, m: "rack" },
+  bbdead:    { name: "Kreuzheben mit Langhantel", lo: 5, hi: 8, m: "rack" },
+  bbohp:     { name: "Langhantel-Schulterdrücken", lo: 6, hi: 10, m: "rack" },
+  szcurl:    { name: "SZ-Stangen-Curl", lo: 10, hi: 15, m: "szbar" },
+  szskull:   { name: "Stirndrücken mit SZ-Stange", lo: 10, hi: 15, m: "szbar" },
+  /* Smith Machine */
+  smsquat:   { name: "Kniebeuge an der Smith Machine", lo: 8, hi: 12, m: "smith" },
+  smbench:   { name: "Bankdrücken an der Smith Machine", lo: 8, hi: 12, m: "smith" },
+  smincline: { name: "Schrägbankdrücken an der Smith Machine", lo: 8, hi: 12, m: "smith" },
+  smrow:     { name: "Rudern an der Smith Machine", lo: 8, hi: 12, m: "smith" },
+  smlunge:   { name: "Ausfallschritte an der Smith Machine", lo: 8, hi: 12, m: "smith", per: "je Seite" },
+  /* Kettlebell, Medizinball, Sandbag, Schlitten, Scheiben */
+  kbswing:   { name: "Kettlebell Swing", lo: 12, hi: 20, m: "kettle" },
+  kbgoblet:  { name: "Goblet Squat mit Kettlebell", lo: 8, hi: 12, m: "kettle" },
+  kbrow:     { name: "Kettlebell-Rudern", lo: 8, hi: 12, m: "kettle", per: "je Seite" },
+  kbpress:   { name: "Kettlebell-Schulterdrücken", lo: 8, hi: 12, m: "kettle", per: "je Seite" },
+  wball:     { name: "Wall Ball Würfe", lo: 10, hi: 20, m: "wallball" },
+  rtwist:    { name: "Russian Twist mit Medizinball", lo: 10, hi: 20, m: "wallball" },
+  sbsquat:   { name: "Sandbag-Kniebeuge", lo: 8, hi: 12, m: "sandbag" },
+  sbcarry:   { name: "Sandbag tragen", lo: 20, hi: 40, m: "sandbag", per: "Meter" },
+  sled:      { name: "Schlitten schieben", lo: 20, hi: 40, m: "sprint", per: "Meter" },
+  platefront:{ name: "Scheibe Frontheben", lo: 10, hi: 15, m: "plates" },
+  platetwist:{ name: "Russian Twist mit Scheibe", lo: 10, hi: 20, m: "plates" }
 };
 
 /* Programme: 3, 4 oder 5 Trainingstage pro Woche. Pro Tag zählt tab als Beschriftung, c als Farbe (A, B, C), over überschreibt Wiederholungsziele. */
