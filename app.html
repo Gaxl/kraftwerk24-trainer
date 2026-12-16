@@ -4,7 +4,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
-/* Layout: Einhand-App fürs Studio. Plantage in den Farben von Hantelscheiben (25 rot, 20 blau, 15 gelb), eine Übung offen, ein großer Knopf pro Satz, Pausenleiste über der Navigation. Schriftgrößen: 12, 14, 16, 20, 28, 36. */
+/* Layout: Einhand-App fürs Studio. Plantage in den Farben von Hantelscheiben (25 rot, 20 blau, 15 gelb), erst die Tagesübersicht mit Startknopf, dann eine Übung pro Bildschirm mit bewegtem Bild, ein großer Knopf pro Satz, Pausenleiste über der Navigation. Schriftgrößen: 12, 14, 16, 20, 28, 36. */
 :root {
   --bg: #ECEDEA; --surface: #F8F8F6; --ink: #15181B; --muted: #565D63; --line: #D2D5D0;
   --ok: #24703F; --ok-bg: #DCEBDF; --danger: #A3201C; --on-danger: #FFFFFF;
@@ -14,17 +14,18 @@
   --font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
   --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
   --nav: 64px; --rest: 0px;
+  --f-body: #8A9298; --f-arm: #6C757B; --f-fr: #BCC2C0; --f-pad: #4B5359; --f-wt: #23282C;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #111314; --surface: #1B1E20; --ink: #ECEEEF; --muted: #A1A8AE; --line: #363C40; --ok: #6CC894; --ok-bg: #1C3326; --danger: #FF9C94; --on-danger: #15181B;
+    --bg: #111314; --surface: #1B1E20; --ink: #ECEEEF; --muted: #A1A8AE; --line: #363C40; --ok: #6CC894; --ok-bg: #1C3326; --danger: #FF9C94; --on-danger: #15181B; --f-body: #8F979D; --f-arm: #B3BABF; --f-fr: #4A5257; --f-pad: #737C82; --f-wt: #E3E6E8;
     --plate-a: #E5504A; --plate-b: #5B93E8; --plate-c: #F2C230;
     --on-a: #15181B; --on-b: #15181B; --on-c: #15181B;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #111314; --surface: #1B1E20; --ink: #ECEEEF; --muted: #A1A8AE; --line: #363C40; --ok: #6CC894; --ok-bg: #1C3326; --danger: #FF9C94; --on-danger: #15181B;
+  --bg: #111314; --surface: #1B1E20; --ink: #ECEEEF; --muted: #A1A8AE; --line: #363C40; --ok: #6CC894; --ok-bg: #1C3326; --danger: #FF9C94; --on-danger: #15181B; --f-body: #8F979D; --f-arm: #B3BABF; --f-fr: #4A5257; --f-pad: #737C82; --f-wt: #E3E6E8;
   --plate-a: #E5504A; --plate-b: #5B93E8; --plate-c: #F2C230;
   --on-a: #15181B; --on-b: #15181B; --on-c: #15181B;
   color-scheme: dark;
@@ -65,22 +66,19 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; min-height: 56px; }
 .head > div { min-width: 0; flex: 1; }
 .inner { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
-.mob ul { margin: 0; padding: 0 16px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
-.mob li span { color: var(--muted); }
-.check { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: transparent; display: grid; place-items: center; color: var(--line); padding: 0; }
-.check[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--bg); }
 
 /* Kopfleiste */
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 4; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); padding-block: 8px; display: flex; flex-direction: column; gap: 8px; margin-top: -8px; }
 .barrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.pps { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; min-width: 0; }
-.pp { position: relative; flex: 1 1 36px; max-width: 44px; height: 44px; padding: 0; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1; }
+.pps { display: flex; gap: 8px; }
+.pp { position: relative; flex: 1; min-width: 0; height: 48px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1; }
 .pp[data-c="A"] { --c: var(--plate-a); --on: var(--on-a); }
 .pp[data-c="B"] { --c: var(--plate-b); --on: var(--on-b); }
 .pp[data-c="C"] { --c: var(--plate-c); --on: var(--on-c); }
 .pp[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: var(--on); }
-.pp.fin::after { content: ""; position: absolute; right: -4px; top: -4px; width: 14px; height: 14px; border-radius: 50%; background: var(--ok); border: 2px solid var(--bg); }
+.pp svg.ic { width: 18px; height: 18px; stroke-width: 3; color: var(--ok); }
+.pp[aria-pressed="true"] svg.ic { color: inherit; }
 .wkbtn { flex: none; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); padding: 0 10px 0 12px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
 .wkbtn svg { width: 20px; height: 20px; }
 .seg { display: flex; gap: 4px; }
@@ -92,26 +90,11 @@ details.tip summary { display: flex; align-items: center; gap: 8px; min-height: 
 details.tip p { margin: 0; padding: 0 12px 12px; }
 
 /* Übung */
-.ex { scroll-margin-top: calc(84px + env(safe-area-inset-top, 0px)); }
-.ex[open] { border-color: var(--muted); }
-.num { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 16px; line-height: 1; }
-.num svg.ic { width: 18px; height: 18px; stroke-width: 3; }
-.ex[open] .num { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.ex.done .num { background: var(--ok); border-color: var(--ok); color: var(--bg); }
 .exname { font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-.ex[open] .exname { font-size: 20px; }
 .exline { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .up { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--ok-bg); color: var(--ok); border-radius: 12px; padding: 4px 4px 4px 12px; font-size: 14px; font-weight: 600; line-height: 1.3; }
 .up button { flex: none; min-height: 44px; border: 0; background: transparent; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; font-weight: 600; max-width: 40%; }
 .up.keep { background: var(--bg); color: var(--ink); }
-.sets { display: flex; flex-direction: column; gap: 4px; }
-.srow { display: grid; grid-template-columns: 80px minmax(0, 1fr) 24px; align-items: center; gap: 8px; min-height: 44px; width: 100%; border: 0; border-radius: 12px; background: transparent; padding: 0 12px; text-align: left; font-size: 14px; }
-.srow b { font-family: var(--font-display); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
-.srow .ghost { color: var(--muted); font-variant-numeric: tabular-nums; }
-.srow i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); margin-left: 2px; }
-.srow svg.ic { color: var(--ok); stroke-width: 3; }
-.now { border: 2px solid var(--accent); border-radius: 16px; padding: 12px; margin-inline: -8px; display: flex; flex-direction: column; gap: 12px; }
-.now .tt { font-weight: 600; }
 .duo { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: 8px; }
 .field label, .duo label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 .duo label { text-align: center; }
@@ -127,8 +110,6 @@ input.big { text-align: center; font-family: var(--font-display); font-weight: 7
 .mach { border-top: 1px solid var(--line); }
 .mach summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; font-size: 14px; color: var(--muted); }
 .mach summary b { color: var(--ink); font-weight: 600; }
-.ex .mach { margin-bottom: -12px; }
-.ex .mach[open] { padding-bottom: 16px; }
 .machbody { display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
 .machbody input { font-size: 16px; }
 .how { margin: 0; padding: 12px 0 0 20px; display: flex; flex-direction: column; gap: 8px; }
@@ -236,21 +217,86 @@ svg.spark { width: 100%; height: auto; display: block; }
 .pbtn small { color: var(--muted); font-size: 12px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* Bewegungsbilder */
-.pics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pic { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.pic svg { width: 100%; height: auto; display: block; }
-.pic figcaption { font-size: 12px; line-height: 1.25; color: var(--muted); text-align: center; }
-.pic .g { stroke: var(--line); stroke-width: 2; }
-.pic .pr { stroke: var(--muted); stroke-width: 4; stroke-linecap: round; opacity: .5; }
-.pic .pc { stroke: var(--muted); stroke-width: 3; fill: none; opacity: .7; }
-.pic .cb { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; opacity: .8; }
-.pic .bd { stroke: var(--ink); stroke-width: 3.6; stroke-linecap: round; fill: none; }
-.pic .lm { stroke: var(--muted); stroke-width: 3.2; stroke-linecap: round; opacity: .65; }
-.pic .hl { stroke: var(--plate-a); stroke-width: 4.4; stroke-linecap: round; fill: none; }
-.pic .dot { fill: var(--plate-a); }
-.pic .hd { fill: var(--surface); stroke: var(--ink); stroke-width: 3.2; }
-.mob .pics { padding-top: 8px; }
+/* Bewegungsbilder: Körper grau, arbeitender Teil rot, Gerät dunkel, Pfeil grün */
+.fg { display: block; width: 100%; height: auto; }
+.fg polyline, .fg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.fg .gd { stroke: var(--line); stroke-width: 2; }
+.fg .fr, .fg .lv { stroke: var(--f-fr); stroke-width: 4; }
+.fg .pad { stroke: var(--f-pad); stroke-width: 7; }
+.fg .pv, .fg .rl, .fg .pl { fill: var(--f-pad); }
+.fg .bgp { fill: var(--f-fr); opacity: .5; }
+.fg .sk { fill: none; stroke: var(--f-fr); stroke-width: 3; }
+.fg .cb { stroke: var(--f-pad); stroke-width: 1.5; }
+.fg .leg { stroke-width: 10; }
+.fg .arm { stroke-width: 7.5; }
+.fg .ts { stroke-width: 14; }
+.fg .ft { stroke-width: 6.5; }
+.fg .nk { stroke-width: 6; stroke: var(--f-body); }
+.fg .b, .fg .far { stroke: var(--f-body); }
+.fg .w { stroke: var(--plate-a); }
+.fg .far { opacity: .5; }
+.fg .arm.b { stroke: var(--f-arm); }
+.fg .bf, .fg .hd, .fg path.hd { fill: var(--f-body); }
+.fg .ho { stroke: var(--surface); stroke-width: 2; }
+.fg .wf { fill: var(--plate-a); }
+.fg path.tr { stroke-width: 7; }
+.fg path.bf { fill: var(--f-body); stroke: var(--f-body); }
+.fg path.wf { fill: var(--plate-a); stroke: var(--plate-a); }
+.fg .ds { fill: var(--f-wt); stroke: var(--surface); stroke-width: 1; }
+.fg .hb { fill: var(--f-fr); }
+.fg .ds2, .fg .gp { fill: var(--f-wt); }
+.fg .gr { stroke: var(--f-wt); stroke-width: 3; }
+.fg .aw { stroke: var(--ok); stroke-width: 3.5; }
+.mv { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.mv > svg { height: 164px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vw { position: absolute; left: 0; top: 0; font-size: 12px; color: var(--muted); }
+.phs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phs li { display: flex; gap: 8px; font-size: 14px; line-height: 1.25; color: var(--muted); transition: color .2s; }
+.phs b { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--line); color: var(--ink); }
+.phs li.on { color: var(--ink); }
+.phs li.on b { background: var(--ink); color: var(--bg); }
+
+/* Tagesübersicht */
+.dayhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dayhead b { font-size: 16px; font-weight: 600; }
+.dayprog { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; }
+.list { overflow: hidden; }
+.item { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 8px 12px; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left; }
+.item:first-child { border-top: 0; }
+.item .th { flex: none; width: 80px; height: 60px; display: grid; place-items: center; color: var(--muted); }
+.item .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.item.done .th { opacity: .45; }
+.item svg.okc { color: var(--ok); stroke-width: 3; }
+.cta { position: sticky; bottom: calc(var(--nav) + var(--rest) + env(safe-area-inset-bottom, 0px)); z-index: 3; padding: 8px 0; background: var(--bg); margin-bottom: -24px; }
+.cta.two { grid-template-columns: 1fr 1.5fr; }
+.cta .btn { min-height: 56px; }
+
+/* Eine Übung pro Bildschirm */
+.back { display: flex; align-items: center; gap: 4px; min-height: 44px; border: 0; background: transparent; padding: 0 12px 0 0; margin-left: -4px; font-weight: 600; }
+.pos { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.seg span.cur { background: var(--accent); }
+.exhead h1 { font-size: 28px; overflow-wrap: anywhere; hyphens: auto; }
+.work { display: flex; flex-direction: column; gap: 8px; }
+.stabs { display: flex; gap: 8px; }
+.stab { flex: 1; min-width: 0; min-height: 48px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); padding: 4px 0; font-size: 12px; line-height: 1.2; color: var(--muted); }
+.stab b { display: block; min-height: 18px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.stab svg.ic { width: 18px; height: 18px; margin: 0 auto; stroke-width: 3; }
+.stab.ok { background: var(--ok-bg); border-color: var(--ok-bg); color: var(--ok); }
+.stab.ok b { color: var(--ok); }
+.stab[aria-pressed="true"] { border-color: var(--accent); }
+.now { border-radius: 16px; background: var(--surface); padding: 12px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--line); }
+.now .tt { font-weight: 600; display: flex; align-items: center; gap: 8px; color: var(--ok); }
+.more { padding: 0 16px; }
+.more:empty { display: none; }
+.more .mach:first-child { border-top: 0; }
+.more .mach[open] { padding-bottom: 16px; }
+.mob { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+@media (max-height: 780px) { .mv > svg { height: 140px; } }
+@media (max-height: 680px) { .mv > svg { height: 112px; } }
+.links { display: flex; flex-direction: column; align-items: center; }
+.links:empty { display: none; }
+@media (max-height: 780px) { body.resting .mv > svg { height: 88px; } }
 
 /* Navigation und Pause */
 nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--surface); border-top: 1px solid var(--line); padding: 0 max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-left, 0px)); }
@@ -279,9 +325,9 @@ nav button[aria-current="page"] svg.ic { background: var(--ink); color: var(--bg
 <script>
 /* ---------- Daten ---------- */
 var MOBILITY = [
-  ["World's Greatest Stretch", "3× pro Seite", "Großer Ausfallschritt nach vorn. Die Hand auf der Seite des vorderen Fußes innen neben den Fuß setzen, Ellbogen Richtung Boden sinken lassen. Dann diesen Arm zur Decke aufdrehen und dem Blick folgen."],
-  ["Cat-Cow", "6–8×", "Vierfüßlerstand, Hände unter den Schultern, Knie unter der Hüfte. Ausatmen und den Rücken rund machen, Kinn zur Brust. Einatmen, Brust nach vorn schieben, leichtes Hohlkreuz, Blick nach vorn."],
-  ["90/90-Hüftwechsel", "5–6× pro Seite", "Auf den Boden setzen, beide Knie etwa 90° gebeugt, Füße breiter als die Hüfte. Beide Knie langsam zur einen Seite kippen, dann zur anderen. Oberkörper aufrecht, Hände hinten abstützen, wenn nötig."],
+  ["Ausfallschritt mit Drehung", "3× pro Seite", "Großer Ausfallschritt nach vorn. Die Hand auf der Seite des vorderen Fußes innen neben den Fuß setzen, Ellbogen Richtung Boden sinken lassen. Dann diesen Arm zur Decke aufdrehen und dem Blick folgen."],
+  ["Katze und Kuh", "6–8×", "Vierfüßlerstand, Hände unter den Schultern, Knie unter der Hüfte. Ausatmen und den Rücken rund machen, Kinn zur Brust. Einatmen, Brust nach vorn schieben, leichtes Hohlkreuz, Blick nach vorn."],
+  ["Hüfte im Sitzen kippen", "5–6× pro Seite", "Auf den Boden setzen, beide Knie etwa 90° gebeugt, Füße breiter als die Hüfte. Beide Knie langsam zur einen Seite kippen, dann zur anderen. Oberkörper aufrecht, Hände hinten abstützen, wenn nötig."],
   ["Armkreisen", "10× je Richtung", "Aufrecht stehen, Arme gestreckt zur Seite. Große, langsame Kreise erst nach vorn, dann nach hinten. Schultern nicht hochziehen."],
   ["Gesäßbrücke", "8–10×", "Rückenlage, Füße hüftbreit aufgestellt. Über die Fersen die Hüfte anheben, bis Knie, Hüfte und Schultern eine Linie bilden. Oben 1 Sekunde das Gesäß anspannen, langsam absenken."]
 ];
@@ -592,65 +638,65 @@ var SECTIONS = [
 /* Übungen. reps = Zielbereich aus deinem Plan. */
 var EX = {
   chest:   { name: "Brustpresse", lo: 6, hi: 10, m: "chest" },
-  chestUp: { name: "Obere Brust: Brustpresse oder KH-Schrägbankdrücken", lo: 8, hi: 12, m: "chest" },
-  chestC:  { name: "KH-Bankdrücken oder Brustpresse", lo: 6, hi: 10, m: "chest" },
-  vrow:    { name: "Brustgestütztes Rudern / Vertical Row", lo: 8, hi: 12, m: "row" },
-  rowC:    { name: "Rudermaschine / Vertical Row", lo: 8, hi: 12, m: "row" },
-  legcurl: { name: "Prone Leg Curl", lo: 10, hi: 15, m: "legcurl" },
+  chestUp: { name: "Obere Brust: Schrägbank oder Brustpresse", lo: 8, hi: 12, m: "chest" },
+  chestC:  { name: "Brust: Kurzhanteln oder Brustpresse", lo: 6, hi: 10, m: "chest" },
+  vrow:    { name: "Rudern mit Brustpolster", lo: 8, hi: 12, m: "row" },
+  rowC:    { name: "Rudern an der Maschine", lo: 8, hi: 12, m: "row" },
+  legcurl: { name: "Beinbeuger im Liegen", lo: 10, hi: 15, m: "legcurl" },
   lat:     { name: "Latzug", lo: 8, hi: 12, m: "pulldown" },
   lateral: { name: "Seitheben", lo: 12, hi: 20, m: "lateral" },
-  abs:     { name: "Abdominal Isolator", lo: 10, hi: 15, m: "abs" },
-  bicep:   { name: "Bizepscurls (optional)", lo: 10, hi: 15, m: "bicep" },
-  thrust:  { name: "Hip Thrust / Gesäßbrücke", lo: 8, hi: 12, m: "hipthrust" },
-  rfly:    { name: "Reverse Fly am Kabelzug", lo: 12, hi: 20, m: "cable" },
-  pallof:  { name: "Pallof Press am Kabelzug", lo: 10, hi: 15, m: "cable", per: "je Seite" },
+  abs:     { name: "Bauchmaschine", lo: 10, hi: 15, m: "abs" },
+  bicep:   { name: "Bizepsmaschine (optional)", lo: 10, hi: 15, m: "bicep" },
+  thrust:  { name: "Hüftheben (Hip Thrust)", lo: 8, hi: 12, m: "hipthrust" },
+  rfly:    { name: "Hintere Schulter am Kabelzug", lo: 12, hi: 20, m: "cable" },
+  pallof:  { name: "Rumpf halten am Kabelzug (Pallof)", lo: 10, hi: 15, m: "cable", per: "je Seite" },
   rdl:     { name: "Rumänisches Kreuzheben (RDL)", lo: 6, hi: 10, m: "press2" },
-  tri:     { name: "Seated Dip oder Trizepsdrücken", lo: 10, hi: 15, m: "dip" },
-  legpress:{ name: "Leg Press", lo: 8, hi: 12, m: "legpress" },
-  linpress:{ name: "Linear Leg Press", lo: 8, hi: 12, m: "linpress" },
-  hack:    { name: "Hack Squat", lo: 8, hi: 12, m: "hack" },
-  legext:  { name: "Leg Extension", lo: 10, hi: 15, m: "legext" },
-  calf:    { name: "Seated Calf Raise", lo: 10, hi: 15, m: "calf" },
-  adduct:  { name: "Abductor / Adductor", lo: 12, hi: 20, m: "abductor" },
-  backext: { name: "Back Extension", lo: 10, hi: 15, m: "backext" },
-  torso:   { name: "Rotary Torso", lo: 12, hi: 15, m: "torso", per: "je Seite" },
-  shoulder:{ name: "Shoulder Press", lo: 8, hi: 12, m: "shoulder" },
-  vchest:  { name: "Vertical Chest Press", lo: 8, hi: 12, m: "vchest" },
+  tri:     { name: "Trizeps: Dip-Maschine oder Kabelzug", lo: 10, hi: 15, m: "dip" },
+  legpress:{ name: "Beinpresse", lo: 8, hi: 12, m: "legpress" },
+  linpress:{ name: "Beinpresse schräg", lo: 8, hi: 12, m: "linpress" },
+  hack:    { name: "Kniebeuge an der Maschine (Hack Squat)", lo: 8, hi: 12, m: "hack" },
+  legext:  { name: "Beinstrecker", lo: 10, hi: 15, m: "legext" },
+  calf:    { name: "Wadenheben im Sitzen", lo: 10, hi: 15, m: "calf" },
+  adduct:  { name: "Abduktor und Adduktor", lo: 12, hi: 20, m: "abductor" },
+  backext: { name: "Rückenstrecker", lo: 10, hi: 15, m: "backext" },
+  torso:   { name: "Rumpfdrehen", lo: 12, hi: 15, m: "torso", per: "je Seite" },
+  shoulder:{ name: "Schulterpresse", lo: 8, hi: 12, m: "shoulder" },
+  vchest:  { name: "Brustpresse aufrecht", lo: 8, hi: 12, m: "vchest" },
   incline: { name: "Schrägbankdrücken mit Langhantel", lo: 8, hi: 12, m: "inclinebench" },
-  latcable:{ name: "Lat Pulldown am Kabelturm", lo: 8, hi: 12, m: "latcable" },
-  tbar:    { name: "T-Bar Row", lo: 8, hi: 12, m: "tbar" },
-  rdelt:   { name: "Rear Delt Pec Fly (hintere Schulter)", lo: 12, hi: 20, m: "fly" },
-  preacher:{ name: "Preacher Curl", lo: 10, hi: 15, m: "preacher" },
-  dip:     { name: "Seated Dip", lo: 10, hi: 15, m: "dip" },
+  latcable:{ name: "Latzug am Kabelturm", lo: 8, hi: 12, m: "latcable" },
+  tbar:    { name: "T-Bar-Rudern", lo: 8, hi: 12, m: "tbar" },
+  rdelt:   { name: "Hintere Schulter an der Maschine", lo: 12, hi: 20, m: "fly" },
+  preacher:{ name: "Bizepscurls am Pult", lo: 10, hi: 15, m: "preacher" },
+  dip:     { name: "Trizeps an der Dip-Maschine", lo: 10, hi: 15, m: "dip" },
   tripush: { name: "Trizepsdrücken am Kabelzug", lo: 10, hi: 15, m: "cable" },
-  knees:   { name: "Vertical Knees Up", lo: 8, hi: 15, m: "dip2" },
-  camber:    { name: "Camber Curl", lo: 10, hi: 15, m: "camber" },
-  bumperhalo:{ name: "Plate Halo mit Bumper Plate", lo: 8, hi: 12, m: "bumper", per: "je Richtung" },
-  bumperpress:{ name: "Plate Press mit Bumper Plate", lo: 10, hi: 15, m: "bumper" },
-  bumpergoblet:{ name: "Goblet Squat mit Bumper Plate", lo: 8, hi: 12, m: "bumper" },
+  knees:   { name: "Knieheben", lo: 8, hi: 15, m: "dip2" },
+  camber:    { name: "Bizepscurls an der Hebelmaschine", lo: 10, hi: 15, m: "camber" },
+  bumperhalo:{ name: "Scheibe um den Kopf kreisen", lo: 8, hi: 12, m: "bumper", per: "je Richtung" },
+  bumperpress:{ name: "Scheibe nach vorn drücken", lo: 10, hi: 15, m: "bumper" },
+  bumpergoblet:{ name: "Kniebeuge mit Scheibe vor der Brust", lo: 8, hi: 12, m: "bumper" },
   /* Kurzhanteln */
-  dbbench:   { name: "KH-Bankdrücken", lo: 8, hi: 12, m: "adjbench" },
-  dbincline: { name: "KH-Schrägbankdrücken", lo: 8, hi: 12, m: "adjbench" },
-  dbfly:     { name: "KH-Fliegende", lo: 10, hi: 15, m: "adjbench" },
-  dbpullover:{ name: "KH-Pullover", lo: 10, hi: 15, m: "adjbench" },
-  dbshoulder:{ name: "KH-Schulterdrücken", lo: 8, hi: 12, m: "adjbench" },
-  dbtri:     { name: "KH-Trizepsstrecken über Kopf", lo: 10, hi: 15, m: "adjbench" },
-  dbrow:     { name: "Einarmiges KH-Rudern an der Bank", lo: 8, hi: 12, m: "adjbench", per: "je Seite" },
-  dblateral: { name: "KH-Seitheben", lo: 12, hi: 20, m: "press2" },
-  dbrdelt:   { name: "KH-Reverse-Fly vorgebeugt", lo: 12, hi: 20, m: "press2" },
-  dbcurl:    { name: "KH-Curls", lo: 10, hi: 15, m: "press2" },
-  dbhammer:  { name: "Hammer Curls", lo: 10, hi: 15, m: "press2" },
-  dbgoblet:  { name: "Goblet Squat mit Kurzhantel", lo: 8, hi: 12, m: "press2" },
-  dblunge:   { name: "KH-Ausfallschritte", lo: 8, hi: 12, m: "press2", per: "je Seite" },
+  dbbench:   { name: "Kurzhantel-Bankdrücken", lo: 8, hi: 12, m: "adjbench" },
+  dbincline: { name: "Kurzhantel-Schrägbankdrücken", lo: 8, hi: 12, m: "adjbench" },
+  dbfly:     { name: "Fliegende mit Kurzhanteln", lo: 10, hi: 15, m: "adjbench" },
+  dbpullover:{ name: "Kurzhantel-Überzüge", lo: 10, hi: 15, m: "adjbench" },
+  dbshoulder:{ name: "Kurzhantel-Schulterdrücken", lo: 8, hi: 12, m: "adjbench" },
+  dbtri:     { name: "Trizepsstrecken über Kopf", lo: 10, hi: 15, m: "adjbench" },
+  dbrow:     { name: "Einarmiges Rudern an der Bank", lo: 8, hi: 12, m: "adjbench", per: "je Seite" },
+  dblateral: { name: "Seitheben mit Kurzhanteln", lo: 12, hi: 20, m: "press2" },
+  dbrdelt:   { name: "Hintere Schulter mit Kurzhanteln", lo: 12, hi: 20, m: "press2" },
+  dbcurl:    { name: "Bizepscurls mit Kurzhanteln", lo: 10, hi: 15, m: "press2" },
+  dbhammer:  { name: "Hammercurls mit Kurzhanteln", lo: 10, hi: 15, m: "press2" },
+  dbgoblet:  { name: "Kniebeuge mit Kurzhantel vor der Brust", lo: 8, hi: 12, m: "press2" },
+  dblunge:   { name: "Ausfallschritte mit Kurzhanteln", lo: 8, hi: 12, m: "press2", per: "je Seite" },
   /* Langhantel und SZ-Stange */
   bbbench:   { name: "Langhantel-Bankdrücken", lo: 6, hi: 10, m: "flatbench" },
-  bbdecline: { name: "Decline-Bankdrücken", lo: 8, hi: 12, m: "decline" },
-  bbthrust:  { name: "Langhantel-Hip-Thrust an der Bank", lo: 8, hi: 12, m: "adjbench" },
-  bbrow:     { name: "Langhantel-Rudern vorgebeugt", lo: 8, hi: 12, m: "rack" },
+  bbdecline: { name: "Bankdrücken auf der Negativbank", lo: 8, hi: 12, m: "decline" },
+  bbthrust:  { name: "Hüftheben mit Langhantel", lo: 8, hi: 12, m: "adjbench" },
+  bbrow:     { name: "Langhantel-Rudern", lo: 8, hi: 12, m: "rack" },
   bbsquat:   { name: "Langhantel-Kniebeuge", lo: 6, hi: 10, m: "rack" },
   bbdead:    { name: "Kreuzheben mit Langhantel", lo: 5, hi: 8, m: "rack" },
   bbohp:     { name: "Langhantel-Schulterdrücken", lo: 6, hi: 10, m: "rack" },
-  szcurl:    { name: "SZ-Stangen-Curl", lo: 10, hi: 15, m: "szbar" },
+  szcurl:    { name: "Bizepscurls mit SZ-Stange", lo: 10, hi: 15, m: "szbar" },
   szskull:   { name: "Stirndrücken mit SZ-Stange", lo: 10, hi: 15, m: "szbar" },
   /* Smith Machine */
   smsquat:   { name: "Kniebeuge an der Smith Machine", lo: 8, hi: 12, m: "smith" },
@@ -660,16 +706,16 @@ var EX = {
   smlunge:   { name: "Ausfallschritte an der Smith Machine", lo: 8, hi: 12, m: "smith", per: "je Seite" },
   /* Kettlebell, Medizinball, Sandbag, Schlitten, Scheiben */
   kbswing:   { name: "Kettlebell Swing", lo: 12, hi: 20, m: "kettle" },
-  kbgoblet:  { name: "Goblet Squat mit Kettlebell", lo: 8, hi: 12, m: "kettle" },
+  kbgoblet:  { name: "Kniebeuge mit Kettlebell vor der Brust", lo: 8, hi: 12, m: "kettle" },
   kbrow:     { name: "Kettlebell-Rudern", lo: 8, hi: 12, m: "kettle", per: "je Seite" },
   kbpress:   { name: "Kettlebell-Schulterdrücken", lo: 8, hi: 12, m: "kettle", per: "je Seite" },
-  wball:     { name: "Wall Ball Würfe", lo: 10, hi: 20, m: "wallball" },
-  rtwist:    { name: "Russian Twist mit Medizinball", lo: 10, hi: 20, m: "wallball" },
-  sbsquat:   { name: "Sandbag-Kniebeuge", lo: 8, hi: 12, m: "sandbag" },
-  sbcarry:   { name: "Sandbag tragen", lo: 20, hi: 40, m: "sandbag", per: "Meter" },
+  wball:     { name: "Medizinball an die Wand werfen", lo: 10, hi: 20, m: "wallball" },
+  rtwist:    { name: "Rumpfdrehen mit Medizinball", lo: 10, hi: 20, m: "wallball" },
+  sbsquat:   { name: "Kniebeuge mit Sandsack", lo: 8, hi: 12, m: "sandbag" },
+  sbcarry:   { name: "Sandsack tragen", lo: 20, hi: 40, m: "sandbag", per: "Meter" },
   sled:      { name: "Schlitten schieben", lo: 20, hi: 40, m: "sprint", per: "Meter" },
   platefront:{ name: "Scheibe Frontheben", lo: 10, hi: 15, m: "plates" },
-  platetwist:{ name: "Russian Twist mit Scheibe", lo: 10, hi: 20, m: "plates" }
+  platetwist:{ name: "Rumpfdrehen mit Scheibe", lo: 10, hi: 20, m: "plates" }
 };
 
 /* Programme: 3, 4 oder 5 Trainingstage pro Woche. Pro Tag zählt tab als Beschriftung, c als Farbe (A, B, C), over überschreibt Wiederholungsziele. */
@@ -1007,71 +1053,270 @@ function snapKg(id, v) {
 function doneKey(p, w, ex) { return p + "|" + w + "|" + ex; }
 function countDone(p, w) { return PLANS[p].ex.filter(function (e) { return S.done[doneKey(p, w, e)]; }).length; }
 
-/* ---------- Piktogramme ---------- */
-/* Strichfiguren, Blick nach rechts. Punkte: H Kopf, S Schulter, A Armansatz (sonst S), E Ellbogen, W Hand,
-   B Rückenmitte, P Hüfte, K Knie, F Fuß, K2/F2 zweites Bein. hl markiert das arbeitende Körperteil. */
-var SEAT = { H: [36, 14], S: [36, 26], P: [36, 52], K: [56, 50], F: [58, 72] };
-var FRONT = { H: [50, 12], S: [50, 26], A: [42, 26], P: [50, 50], K: [44, 62], F: [44, 74] };
-function pz(base, over) { return Object.assign({}, base, over); }
-var SEATP = [["l", 30, 20, 30, 56], ["l", 30, 57, 52, 57]];
+/* ---------- Bewegungsbilder ---------- */
+/* Bewegte Figuren mit festen Körpermaßen. Bildfläche 160 x 120, Boden bei 114, Winkel in Grad: 0 rechts, 90 oben.
+   Seitenansicht: P Hüfte, t Rumpfwinkel, W Hand oder Wt Hand relativ zum Rumpf oder ua/fa Armwinkel,
+   F Fuß oder th/sh Beinwinkel, eb/kb Richtung von Ellbogen und Knie. a = Position 1, b = Position 2.
+   view "f": von vorn, view "t": von oben. hl: arbeitender Körperteil. */
+var LT = 34, LA = 17, LL = 26;
+function pol(p, a, l) { a = a * Math.PI / 180; return [p[0] + Math.cos(a) * l, p[1] - Math.sin(a) * l]; }
+function mix(a, b, k) {
+  if (typeof a === "number") return a + (b - a) * k;
+  return Array.isArray(a) ? a.map(function (x, i) { return x + (b[i] - x) * k; }) : a;
+}
+function ik(p, q, l, bend) {
+  var dx = q[0] - p[0], dy = q[1] - p[1], d = Math.sqrt(dx * dx + dy * dy) || 1, m = 2 * l - 0.2;
+  if (d > m) { q = [p[0] + dx / d * m, p[1] + dy / d * m]; dx = q[0] - p[0]; dy = q[1] - p[1]; d = m; }
+  var h = Math.sqrt(Math.max(0, l * l - d * d / 4)), nx = -dy / d, ny = dx / d, s = nx * bend[0] + ny * bend[1] < 0 ? -1 : 1;
+  return [[p[0] + dx / 2 + nx * h * s, p[1] + dy / 2 + ny * h * s], q];
+}
+function po(o, x) { return Object.assign({}, o, x); }
+function pad(a, b, c, d) { return ["pad", a, b, c, d]; }
+function fr(a, b, c, d) { return ["fr", a, b, c, d]; }
+
+var SIT = { P: [62, 84], t: 92, F: [90, 110], kb: [1, -1] };
+var STAND = { P: [70, 59.5], t: 90, F: [70.5, 111], kb: [1, 0] };
+var LIE = { P: [84, 78], t: 180, F: [108, 111], kb: [0, -1], eb: [1, .5] };
+var INC = { P: [80, 88], t: 145, F: [106, 111], kb: [.5, -1], eb: [1, .6] };
+var HINGE = { P: [55, 67], t: 28, F: [64, 111], kb: [1, 0], eb: [-.3, -1] };
+var SEATM = [pad(52, 93, 82, 93), pad(50, 86, 49, 46), fr(64, 98, 64, 112), fr(46, 113, 86, 113)];
+var STL = ["stack", 12, 50], STR = ["stack", 126, 50];
+var BENCH = [pad(32, 89, 94, 89), fr(42, 93, 42, 113), fr(86, 93, 86, 113)];
+var INCB = [pad(90, 97, 76, 97), pad(74, 95, 40, 72), fr(62, 92, 62, 113), fr(84, 100, 84, 113)];
+function rail(x) { return [fr(x - 5, 4, x - 5, 113), fr(x + 5, 4, x + 5, 113)]; }
+
+var SQA = po(STAND, { Wt: [2, 9], eb: [0, 1] }), SQB = po(STAND, { P: [54, 86], t: 60, Wt: [2, 9], eb: [0, 1] });
+var GOA = po(STAND, { Wt: [12, 14], eb: [0, 1] }), GOB = po(STAND, { P: [54, 86], t: 68, Wt: [12, 14], eb: [0, 1] });
+function squat(x) { return po({ hl: "leg", tr: "P", o: 26, hold: "barS", a: SQA, b: SQB, la: "Aufrecht stehen", lb: "Hüfte nach hinten und tief, Rücken gerade" }, x); }
+function goblet(h) { return squat({ hold: h, a: GOA, b: GOB, la: "Gewicht vor der Brust halten", lb: "Tief in die Hocke, Ellbogen zwischen die Knie" }); }
+function bench(h, x) { return po({ hl: "arm", o: -13, hold: h, props: BENCH, a: po(LIE, { W: [53, 61] }), b: po(LIE, { W: [51, 45] }), la: "Gewicht auf Brusthöhe", lb: "Gerade nach oben drücken" }, x); }
+function incl(h, x) { return po({ hl: "arm", o: -13, hold: h, props: INCB, a: po(INC, { W: [57, 51] }), b: po(INC, { W: [55, 35] }), la: "Gewicht an der oberen Brust", lb: "Gerade nach oben drücken" }, x); }
+function row(h, x) { return po({ hl: "arm", o: -18, hold: h, a: po(HINGE, { W: [86, 84] }), b: po(HINGE, { W: [73, 66] }), la: "Rücken gerade, Arme hängen lassen", lb: "Zum Bauch ziehen, Ellbogen nach hinten" }, x); }
+function curl(h) { return { hl: "arm", o: 12, hold: h, a: po(STAND, { ua: -88, fa: -78 }), b: po(STAND, { ua: -84, fa: 68 }), la: "Arme gestreckt, Ellbogen am Körper", lb: "Nur die Unterarme nach oben beugen" }; }
+function lunge(h) {
+  var wt = h === "barS" ? [2, 9] : [33, 2], c = { F: [94, 111], Wt: wt, eb: [0, 1] };
+  return { hl: "leg", tr: "P", o: 24, hold: h, a: po(c, { P: [70, 69], t: 90, F2: [42, 108], kb: [1, 0], kb2: [1, 0] }), b: po(c, { P: [69, 88], t: 88, F2: [38, 108], kb: [1, -1], kb2: [.3, 1] }), la: "Weiter Schritt, aufrecht stehen", lb: "Hinteres Knie gerade Richtung Boden senken" };
+}
+function press(h) { return { hl: "arm", o: 12, vb: [-10, -20, 180, 135], hold: h, a: po(STAND, { W: [83, 25], eb: [.4, 1] }), b: po(STAND, { W: [73, -5], eb: [1, .2] }), la: "Gewicht auf Schulterhöhe", lb: "Gerade über den Kopf drücken" }; }
+function deadl(x) { return po({ hl: "leg", o: 16, hold: "bar", a: po(STAND, { W: [75, 61], eb: [-1, 0] }), b: po(STAND, { P: [55, 67], t: 24, W: [82, 86], eb: [-1, 0] }), la: "Aufrecht stehen, Gewicht vor den Oberschenkeln", lb: "Hüfte nach hinten, Rücken gerade, Gewicht nah am Bein" }, x); }
+var ROWB = { P: [58, 66], t: 12, F: [46, 111], kb: [1, 0], F2: [56, 89], kb2: [1, .4], W2: [100, 89], eb: [-.4, -1] };
+var DECL = { P: [88, 71], t: 194, F: [118, 94], kb: [.3, -1], eb: [1, .5] };
+var PUSH = { P: [52, 84], t: 108, kb: [0, -1], W: [56, 90], eb: [-1, .3] };
+var P45 = { P: [52, 92], t: 140, kb: [-1, -1], W: [58, 98], eb: [-1, 1] };
+var HACK = { t: 110, F: [93, 106], kb: [1, -.3], Wt: [0, 11], eb: [0, 1] };
+var FST = { S: 30, P: 62, K: [7, 87], F: [8, 110] }, FS2 = { S: 34, P: 66, K: [7, 88], F: [8, 110] }, FSIT = { S: 44, P: 80, K: [13, 90], F: [13, 110] }, FBEN = { S: 56, P: 50, H: 66, K: [8, 83], F: [8, 110] };
+var WGS = { P: [62, 82], t: 22, F: [99, 111], F2: [16, 106], kb: [1, -1], kb2: [0, 1], W2: [100, 100], eb: [-1, 0] };
+var CAT = { P: [52, 80], t: 0, th: -90, sh: 180, ua: -90, fa: -90 };
 
 var PIC = {
-  chest:   { hl: "arm", props: SEATP, a: pz(SEAT, { E: [42, 38], W: [50, 32] }), b: pz(SEAT, { E: [50, 27], W: [64, 28] }), la: "Start: Griffe an der Brust", lb: "Ende: Arme gestreckt" },
-  chestUp: { hl: "arm", props: [["l", 18, 60, 46, 34], ["l", 8, 61, 24, 61]], a: { H: [47, 30], S: [40, 38], P: [20, 56], K: [36, 57], F: [40, 72], E: [36, 48], W: [37, 34] }, b: { H: [47, 30], S: [40, 38], P: [20, 56], K: [36, 57], F: [40, 72], E: [34, 26], W: [28, 14] }, la: "Start: an der oberen Brust", lb: "Ende: nach oben gedrückt" },
-  chestC:  { hl: "arm", props: [["l", 8, 52, 60, 52]], a: { H: [14, 46], S: [24, 46], P: [52, 47], K: [64, 50], F: [66, 72], E: [27, 57], W: [28, 43] }, b: { H: [14, 46], S: [24, 46], P: [52, 47], K: [64, 50], F: [66, 72], E: [24, 32], W: [24, 18] }, la: "Start: Hanteln an der Brust", lb: "Ende: Arme gestreckt" },
-  vrow:    { hl: "arm", props: [["l", 48, 18, 48, 42], ["l", 28, 57, 50, 57]], a: { H: [42, 14], S: [42, 26], P: [36, 52], K: [56, 50], F: [58, 72], E: [56, 30], W: [70, 31] }, b: { H: [42, 14], S: [42, 26], P: [36, 52], K: [56, 50], F: [58, 72], E: [32, 34], W: [46, 32] }, la: "Start: Arme gestreckt", lb: "Ende: Ellbogen nach hinten" },
-  legcurl: { hl: "leg", props: [["l", 10, 51, 68, 51]], a: { H: [14, 40], S: [22, 43], P: [48, 45], K: [66, 46], F: [88, 48] }, b: { H: [14, 40], S: [22, 43], P: [48, 45], K: [66, 46], F: [62, 26] }, la: "Start: Beine gestreckt", lb: "Ende: Fersen zum Gesäß" },
-  lat:     { hl: "arm", props: [["l", 26, 57, 50, 57], ["l", 44, 43, 60, 41], ["cw", 54, 0]], a: { H: [34, 15], S: [37, 27], P: [36, 52], K: [58, 48], F: [60, 72], E: [41, 15], W: [44, 3] }, b: { H: [34, 15], S: [37, 27], P: [36, 52], K: [58, 48], F: [60, 72], E: [31, 36], W: [41, 20] }, la: "Start: Arme oben", lb: "Ende: Stange am Kinn" },
-  lateral: { hl: "arm", front: true, a: pz(FRONT, { E: [37, 38], W: [35, 50] }), b: pz(FRONT, { E: [28, 27], W: [14, 26] }), la: "Start: Arme unten", lb: "Ende: bis Schulterhöhe" },
-  abs:     { hl: "torso", props: SEATP, a: pz(SEAT, { E: [44, 36], W: [48, 28] }), b: { H: [51, 27], S: [44, 34], P: [36, 52], K: [56, 50], F: [58, 72], E: [50, 42], W: [52, 34] }, la: "Start: aufrecht", lb: "Ende: Oberkörper eingerollt" },
-  bicep:   { hl: "arm", props: [["l", 30, 20, 30, 56], ["l", 30, 57, 52, 57], ["l", 42, 32, 58, 44]], a: { H: [34, 16], S: [38, 28], P: [36, 52], K: [56, 50], F: [58, 72], E: [54, 40], W: [66, 54] }, b: { H: [34, 16], S: [38, 28], P: [36, 52], K: [56, 50], F: [58, 72], E: [54, 40], W: [60, 24] }, la: "Start: Arm gestreckt", lb: "Ende: Arm gebeugt" },
-  thrust:  { hl: "leg", props: [["l", 8, 51, 32, 51]], pa: [["c", 40, 58, 4]], pb: [["c", 42, 43, 4]], a: { H: [16, 43], S: [26, 46], P: [40, 62], K: [58, 52], F: [60, 72] }, b: { H: [16, 43], S: [26, 46], P: [42, 47], K: [58, 50], F: [60, 72] }, la: "Start: Hüfte unten", lb: "Ende: Hüfte oben" },
-  rfly:    { hl: "arm", front: true, props: [["c", 8, 8, 3], ["c", 92, 8, 3], ["cw", 8, 8]], a: pz(FRONT, { E: [44, 38], W: [48, 46] }), b: pz(FRONT, { E: [30, 27], W: [16, 27] }), la: "Start: Arme vor dem Körper", lb: "Ende: Arme seitlich" },
-  pallof:  { hl: "arm", props: [["l", 92, 6, 92, 70], ["cw", 92, 28]], a: { H: [34, 12], S: [34, 24], P: [34, 46], K: [35, 60], F: [36, 74], E: [40, 34], W: [44, 28] }, b: { H: [34, 12], S: [34, 24], P: [34, 46], K: [35, 60], F: [36, 74], E: [50, 28], W: [62, 28] }, la: "Start: Hände an der Brust", lb: "Ende: Arme gestreckt, halten" },
-  rdl:     { hl: "torso", a: { H: [44, 10], S: [44, 22], P: [44, 46], K: [45, 60], F: [46, 74], E: [44, 34], W: [45, 46] }, b: { H: [64, 32], S: [56, 36], P: [32, 46], K: [37, 60], F: [44, 74], E: [56, 48], W: [57, 60] }, la: "Start: aufrecht", lb: "Ende: Hüfte nach hinten" },
-  tri:     { hl: "arm", props: SEATP, a: pz(SEAT, { E: [30, 38], W: [42, 30] }), b: pz(SEAT, { E: [36, 40], W: [38, 54] }), la: "Start: Hände auf Schulterhöhe", lb: "Ende: Arme gestreckt" },
-  wgs:     { hl: "arm", a: { H: [62, 34], S: [54, 38], P: [40, 50], K: [56, 56], F: [62, 72], K2: [26, 66], F2: [10, 72], E: [56, 54], W: [58, 70] }, b: { H: [62, 34], S: [54, 38], P: [40, 50], K: [56, 56], F: [62, 72], K2: [26, 66], F2: [10, 72], E: [54, 26], W: [54, 14] }, la: "Ausfallschritt, Hand unten", lb: "Arm zur Decke aufdrehen" },
-  cat:     { hl: "torso", a: { H: [68, 54], S: [58, 48], B: [44, 38], P: [30, 48], K: [30, 72], F: [14, 72], E: [58, 60], W: [58, 72] }, b: { H: [68, 40], S: [58, 46], B: [44, 54], P: [30, 48], K: [30, 72], F: [14, 72], E: [58, 60], W: [58, 72] }, la: "Cat: Rücken rund", lb: "Cow: Hohlkreuz" },
-  n90:     { hl: "leg", a: { H: [38, 24], S: [38, 38], P: [38, 62], K: [54, 56], F: [66, 68], K2: [48, 64], F2: [34, 72], E: [30, 52], W: [28, 66] }, b: { H: [38, 24], S: [38, 38], P: [38, 62], K: [22, 56], F: [10, 68], K2: [28, 64], F2: [42, 72], E: [30, 52], W: [28, 66] }, la: "Knie zur einen Seite", lb: "Knie zur anderen Seite" },
-  arm:     { hl: "arm", front: true, a: pz(FRONT, { E: [30, 26], W: [18, 26] }), b: pz(FRONT, { E: [38, 12], W: [36, 2] }), la: "Arme seitlich", lb: "Arme oben, dann kreisen" },
-  bridge:  { hl: "torso", a: { H: [12, 68], S: [24, 70], P: [44, 70], K: [58, 54], F: [62, 72] }, b: { H: [12, 68], S: [24, 70], P: [46, 52], K: [60, 54], F: [62, 72] }, la: "Start: Hüfte am Boden", lb: "Ende: Hüfte oben" }
+  chest: { hl: "arm", o: -13, hold: "grip", lev: [116, 12], props: SEATM.concat([fr(116, 12, 124, 113), fr(108, 113, 138, 113), ["disc", 118, 32]]), a: po(SIT, { W: [75, 60], eb: [-1, .8] }), b: po(SIT, { W: [94, 54], eb: [-.3, 1] }), la: "Rücken an die Lehne, Griffe an der Brust", lb: "Nach vorn drücken, Arme fast strecken" },
+  shoulder: { hl: "arm", o: 12, hold: "grip", lev: [24, 34], props: SEATM.concat([STL]), a: po(SIT, { W: [76, 45], eb: [.6, 1] }), b: po(SIT, { W: [67, 17], eb: [1, .4] }), la: "Griffe auf Schulterhöhe", lb: "Gerade nach oben drücken" },
+  lat: { hl: "arm", o: -14, hold: "grip", lev: [124, 12], props: [pad(52, 93, 82, 93), fr(64, 98, 64, 112), ["roll", 84, 74], fr(84, 74, 124, 74), fr(124, 12, 124, 113), fr(46, 113, 138, 113), ["disc", 124, 34]], a: po(SIT, { W: [76, 21], eb: [1, .2] }), b: po(SIT, { t: 98, W: [74, 45], eb: [-.4, 1] }), la: "Oberschenkel unter die Rollen, Arme lang", lb: "Griffe bis Kinnhöhe ziehen, Ellbogen nach unten" },
+  vrow: { hl: "arm", o: -14, hold: "grip", lev: [112, 104], props: [pad(50, 93, 78, 93), fr(64, 98, 64, 113), pad(77, 44, 77, 72), fr(82, 60, 112, 104), fr(46, 113, 130, 113), STR], a: po(SIT, { P: [60, 84], t: 88, W: [93, 57], eb: [0, 1] }), b: po(SIT, { P: [60, 84], t: 88, W: [72, 62], eb: [-1, .4] }), la: "Brust ans Polster, Arme lang", lb: "Ellbogen nach hinten ziehen, kurz halten" },
+  tbar: { hl: "arm", o: -18, hold: "bar", lev: [138, 108], props: [pad(62, 90, 92, 66), fr(74, 84, 74, 113), fr(36, 113, 142, 113)], a: { P: [58, 77], t: 40, F: [46, 111], kb: [1, 0], W: [88, 89], eb: [-.6, -1] }, b: { P: [58, 77], t: 40, F: [46, 111], kb: [1, 0], W: [79, 73], eb: [-.6, -1] }, la: "Brust aufs Polster, Arme lang", lb: "Gewicht zum Körper ziehen" },
+  legcurl: { hl: "leg", tr: "F", o: -9, props: [pad(22, 80, 86, 80), fr(36, 84, 36, 113), fr(78, 84, 78, 113), fr(30, 113, 104, 113)], piv: 1, a: { P: [72, 70], t: 179, th: 0, sh: -2, W: [34, 90], eb: [1, 0] }, b: { P: [72, 70], t: 179, th: 0, sh: 105, W: [34, 90], eb: [1, 0] }, la: "Auf den Bauch legen, Beine gestreckt", lb: "Fersen zum Gesäß ziehen, Hüfte bleibt unten" },
+  legext: { hl: "leg", tr: "F", o: 10, props: SEATM.concat([STL]), piv: 1, a: { P: [62, 84], t: 95, th: 0, sh: -98, W: [60, 84], eb: [-1, 0] }, b: { P: [62, 84], t: 95, th: 0, sh: -4, W: [60, 84], eb: [-1, 0] }, la: "Unterschenkel hinter die Rolle", lb: "Beine nach vorn oben strecken" },
+  legpress: { hl: "leg", tr: "F", o: 20, foot: 80, plate: 1, props: [pad(42, 93, 66, 93), pad(38, 88, 27, 54), fr(30, 113, 130, 113), fr(54, 97, 54, 113), STR], a: po(PUSH, { F: [84, 69] }), b: po(PUSH, { F: [102, 72] }), la: "Füße auf die Platte, Knie etwa 90°", lb: "Platte wegdrücken, Knie nicht ganz strecken" },
+  linpress: { hl: "leg", tr: "F", o: 20, foot: 135, plate: 1, disc: 1, props: [pad(48, 102, 66, 104), pad(42, 99, 16, 77), fr(60, 112, 136, 36), fr(20, 113, 124, 113), fr(124, 48, 124, 113)], a: po(P45, { F: [76, 70] }), b: po(P45, { F: [88, 57] }), la: "Gewicht abgesenkt, Knie etwa 90°", lb: "Schräg nach oben drücken, Knie nicht ganz strecken" },
+  hack: { hl: "leg", tr: "P", o: 34, back: 10, foot: 20, hold: "shp", props: [fr(38, 14, 74, 113), pad(86, 114, 112, 105)], a: po(HACK, { P: [72, 61] }), b: po(HACK, { P: [80, 82] }), la: "Schultern unter die Polster, fast gestreckt", lb: "Tief beugen, dann wieder hochdrücken" },
+  calf: { hl: "shin", tr: "F", o: -14, toe: [97, 105], kpad: 1, props: [pad(46, 93, 74, 93), fr(60, 98, 60, 113), fr(44, 113, 124, 113), pad(95, 109, 108, 109), fr(90, 70, 122, 74), ["disc", 120, 74]], a: { P: [58, 84], t: 88, F: [88, 109], kb: [1, -1], W: [80, 74], eb: [0, 1] }, b: { P: [58, 84], t: 88, F: [88, 98], kb: [1, -1], W: [80, 64], eb: [0, 1] }, la: "Fußballen auf die Platte, Fersen tief", lb: "Fersen so hoch wie möglich drücken" },
+  adduct: { view: "f", hl: "leg", tr: "K", o: 12, kpads: 1, props: [pad(56, 88, 104, 88), fr(80, 92, 80, 113), ["bg", 68, 40, 24, 44]], a: { S: 44, P: 80, K: [8, 88], F: [8, 110], E: [20, 60], W: [19, 78] }, b: { S: 44, P: 80, K: [30, 88], F: [33, 109], E: [20, 60], W: [19, 78] }, la: "Abduktor: Beine geschlossen", lb: "Beine auseinanderdrücken. Adduktor: umgekehrt" },
+  backext: { hl: "torso", tr: "S", o: -12, props: [pad(66, 78, 82, 88), fr(76, 88, 58, 113), fr(32, 113, 92, 113), pad(36, 104, 50, 112)], a: { P: [74, 69], t: -38, F: [44, 108], kb: [1, 1], Wt: [12, 9], eb: [0, 1] }, b: { P: [74, 69], t: 50, F: [44, 108], kb: [1, 1], Wt: [12, 9], eb: [0, 1] }, la: "Mit geradem Rücken nach unten beugen", lb: "Aufrichten, bis der Körper eine Linie ist" },
+  abs: { hl: "torso", tr: "S", o: -16, roll: -80, props: SEATM.concat([STL]), a: po(SIT, { t: 95, Wt: [4, 13], eb: [0, 1] }), b: po(SIT, { t: 50, Wt: [4, 13], eb: [0, 1] }), la: "Aufrecht sitzen, Polster an der Brust", lb: "Oberkörper nach vorn einrollen" },
+  bicep: { hl: "arm", o: 10, hold: "grip", props: [pad(46, 93, 70, 93), fr(58, 98, 58, 113), pad(66, 64, 82, 75), fr(80, 78, 80, 113), fr(46, 113, 100, 113)], a: { P: [56, 84], t: 84, F: [90, 111], kb: [1, -1], ua: -36, fa: -30 }, b: { P: [56, 84], t: 84, F: [90, 111], kb: [1, -1], ua: -36, fa: 100 }, la: "Oberarme aufs Polster, Arme fast gestreckt", lb: "Unterarme nach oben beugen" },
+  tri: { hl: "arm", o: -13, hold: "grip", lev: [24, 78], props: SEATM.concat([STL]), a: po(SIT, { W: [75, 63], eb: [-1, 0] }), b: po(SIT, { W: [69, 83], eb: [-1, .2] }), la: "Griffe seitlich auf Brusthöhe", lb: "Nach unten drücken, Arme fast strecken" },
+  tripush: { hl: "arm", o: -10, hold: "grip", cable: [98, 5], props: [fr(98, 5, 136, 5), fr(120, 5, 120, 113), STR], a: po(STAND, { ua: -84, fa: 40 }), b: po(STAND, { ua: -88, fa: -72 }), la: "Ellbogen fest am Körper, Hände oben", lb: "Nur die Unterarme nach unten strecken" },
+  knees: { hl: "leg", tr: "K", o: -13, props: [pad(51, 16, 51, 62), pad(64, 52, 84, 52), fr(44, 16, 44, 113), fr(46, 56, 66, 56), fr(34, 113, 90, 113)], a: { P: [64, 64], t: 90, ua: -86, fa: 2, th: -86, sh: -118 }, b: { P: [65, 63], t: 90, ua: -86, fa: 2, th: 18, sh: -78 }, la: "Auf die Unterarme stützen, Beine hängen", lb: "Knie zur Brust ziehen" },
+  lateral: { view: "f", hl: "arm", tr: "E", o: 12, epads: 1, props: [["bg", 66, 34, 28, 48], pad(60, 88, 100, 88), fr(80, 92, 80, 113)], a: po(FSIT, { E: [17, 62], W: [15, 77] }), b: po(FSIT, { E: [28, 43], W: [40, 41] }), la: "Arme seitlich unten an den Polstern", lb: "Arme bis Schulterhöhe heben, nicht höher" },
+  dblateral: { view: "f", hl: "arm", o: 12, hold: "db", a: po(FST, { E: [15, 46], W: [17, 62] }), b: po(FST, { E: [27, 29], W: [44, 28] }), la: "Arme hängen neben dem Körper", lb: "Seitlich bis Schulterhöhe heben" },
+  dbrdelt: { view: "f", hl: "arm", o: 12, hold: "db", a: po(FBEN, { E: [12, 72], W: [10, 87] }), b: po(FBEN, { E: [27, 53], W: [43, 48] }), la: "Oberkörper vorgebeugt, Arme hängen", lb: "Arme seitlich nach oben heben" },
+  rfly: { view: "f", hl: "arm", o: 10, hold: "grip", cross: [66, 8], props: [fr(8, 4, 8, 113), fr(152, 4, 152, 113)], a: po(FST, { E: [15, 42], W: [-5, 36] }), b: po(FST, { E: [27, 31], W: [44, 30] }), la: "Arme vor der Brust gekreuzt", lb: "Arme weit nach außen ziehen" },
+  rdelt: { view: "t", hl: "arm", o: 10, hold: "grip", props: [pad(70, 68, 90, 68)], a: { ua: 82, fa: 92 }, b: { ua: 8, fa: 8 }, la: "Brust ans Polster, Arme nach vorn", lb: "Arme weit nach hinten und außen öffnen" },
+  dbfly: { view: "t", hl: "arm", o: 10, hold: "db", props: [["bg", 66, 48, 28, 64]], a: { ua: -8, fa: 12 }, b: { ua: 60, fa: 118 }, la: "Auf der Bank liegen, Arme weit offen", lb: "Arme über der Brust zusammenführen" },
+  pallof: { view: "t", hl: "arm", o: 10, hold: "grip", side: [134, 66], props: [["bg", 128, 48, 12, 36]], a: { C: [80, 68] }, b: { C: [80, 53] }, la: "Seitlich zum Kabel, Griff an der Brust", lb: "Arme nach vorn strecken, nicht mitdrehen" },
+  torso: { view: "t", hl: "torso", tr: "R", o: 9, hold: "grip", knee: 1, a: { r: 42, C: [80, 66] }, b: { r: -42, C: [80, 66] }, la: "Becken bleibt ruhig", lb: "Oberkörper langsam zur Seite drehen" },
+  rtwist: { view: "t", hl: "torso", tr: "R", o: 9, hold: "ball", knee: 1, a: { r: 42, C: [80, 62] }, b: { r: -42, C: [80, 62] }, la: "Sitzen, Gewicht vor der Brust, zur Seite drehen", lb: "Langsam zur anderen Seite drehen" },
+  rdl: deadl(),
+  bbdead: deadl({ b: po(STAND, { P: [52, 80], t: 36, W: [80, 92], eb: [-1, 0] }), la: "Oben: aufrecht stehen, Gesäß anspannen", lb: "Unten: Knie gebeugt, Rücken gerade" }),
+  thrust: { hl: "leg", tr: "P", o: 24, hold: "barP", props: [pad(34, 80, 54, 80), fr(44, 84, 44, 113)], a: { P: [78, 94], t: 148, h: 130, F: [106, 111], kb: [.4, -1], W: [72, 84], eb: [0, 1] }, b: { P: [82, 67], t: 176, h: 160, F: [106, 111], kb: [.4, -1], W: [74, 60], eb: [0, 1] }, la: "Schultern auf der Bank, Hüfte unten", lb: "Hüfte hochdrücken, Gesäß anspannen" },
+  bbrow: row("bar"), smrow: row("bar", { props: rail(79), a: po(HINGE, { W: [79, 82] }), b: po(HINGE, { W: [79, 64] }) }),
+  dbrow: row("db", { props: [pad(62, 94, 126, 94), fr(72, 98, 72, 113), fr(116, 98, 116, 113)], a: po(ROWB, { W: [88, 90] }), b: po(ROWB, { W: [78, 70] }), la: "Knie und Hand auf die Bank, Arm hängt", lb: "Gewicht zur Hüfte ziehen" }),
+  chestC: bench("db"), bbbench: bench("bar"), smbench: bench("bar", { props: BENCH.concat(rail(52)) }),
+  bbdecline: bench("bar", { props: [pad(94, 82, 36, 96), fr(52, 94, 52, 113), fr(88, 86, 88, 113), ["roll", 114, 84]], a: po(DECL, { W: [58, 64] }), b: po(DECL, { W: [57, 47] }) }),
+  chestUp: incl("db"), incline: incl("bar"), smincline: incl("bar", { props: INCB.concat(rail(56)) }),
+  dbpullover: { hl: "arm", o: 12, hold: "db", props: BENCH, a: po(LIE, { ua: 150, fa: 165 }), b: po(LIE, { ua: 92, fa: 92 }), la: "Arme lang hinter den Kopf", lb: "Gewicht im Bogen über die Brust" },
+  szskull: { hl: "arm", o: 10, hold: "bar", props: BENCH, a: po(LIE, { ua: 98, fa: 198 }), b: po(LIE, { ua: 92, fa: 92 }), la: "Unterarme Richtung Stirn gebeugt", lb: "Nur die Unterarme nach oben strecken" },
+  dbshoulder: { hl: "arm", o: 12, hold: "db", props: SEATM, a: po(SIT, { W: [76, 45], eb: [.6, 1] }), b: po(SIT, { W: [67, 17], eb: [1, .4] }), la: "Hanteln auf Schulterhöhe", lb: "Gerade nach oben drücken" },
+  dbtri: { hl: "arm", o: -10, hold: "db", props: SEATM, a: po(SIT, { ua: 84, fa: 225 }), b: po(SIT, { ua: 90, fa: 88 }), la: "Gewicht hinter dem Kopf", lb: "Nur die Unterarme nach oben strecken" },
+  szcurl: curl("bar"), dbcurl: curl("db"),
+  bbsquat: squat(), smsquat: squat({ props: rail(71) }), dbgoblet: goblet("db"), kbgoblet: goblet("kb"), bumpergoblet: goblet("bar"), sbsquat: goblet("bag"),
+  dblunge: lunge("db"), smlunge: lunge("barS"),
+  bbohp: press("bar"), kbpress: press("kb"),
+  kbswing: { hl: "leg", o: 16, hold: "kb", a: { P: [52, 70], t: 28, F: [68, 111], kb: [1, 0], W: [62, 82], eb: [0, 1] }, b: po(STAND, { W: [102, 32], eb: [0, 1] }), la: "Hüfte nach hinten, Gewicht zwischen den Beinen", lb: "Hüfte schnell strecken, Gewicht schwingt hoch" },
+  wball: { hl: "leg", o: 20, vb: [-10, -24, 190, 142], hold: "ball", a: po(STAND, { P: [54, 86], t: 68, W: [80, 64], eb: [0, 1] }), b: po(STAND, { W: [88, 0], eb: [1, 1] }), la: "Tief in die Hocke, Ball an der Brust", lb: "Aufstehen und den Ball nach oben werfen" },
+  sbcarry: { hl: "torso", hold: "bag", dir: 1, a: po(GOA, { F: [84, 110], F2: [54, 108], kb2: [1, 0] }), b: po(GOA, { F: [56, 108], F2: [84, 110], kb2: [1, 0] }), la: "Sack eng an die Brust", lb: "Aufrecht in kleinen Schritten gehen" },
+  sled: { hl: "leg", dir: 1, props: [fr(112, 36, 112, 108), fr(144, 60, 144, 108), pad(104, 111, 154, 111), ["disc", 132, 98]], a: { P: [54, 68], t: 32, F: [26, 108], F2: [66, 110], kb: [1, 0], kb2: [1, -.4], W: [111, 60], eb: [0, 1] }, b: { P: [54, 68], t: 32, F: [66, 110], F2: [26, 108], kb: [1, -.4], kb2: [1, 0], W: [111, 60], eb: [0, 1] }, la: "Arme lang, Körper schräg nach vorn", lb: "Mit kräftigen Schritten schieben" },
+  platefront: { hl: "arm", o: -10, hold: "bar", a: po(STAND, { ua: -80, fa: -76 }), b: po(STAND, { ua: 0, fa: 2 }), la: "Scheibe vor den Oberschenkeln", lb: "Arme gestreckt bis Schulterhöhe heben" },
+  bumperpress: { hl: "arm", o: -13, hold: "bar", a: po(STAND, { W: [84, 42], eb: [-.3, 1] }), b: po(STAND, { W: [102, 36], eb: [0, 1] }), la: "Scheibe vor der Brust zusammendrücken", lb: "Nach vorn strecken und zurück" },
+  bumperhalo: { view: "f", hl: "arm", hold: "bar", vb: [-4, -8, 168, 126], a: po(FS2, { C: [58, 17] }), b: po(FS2, { C: [102, 17] }), la: "Scheibe neben dem Kopf", lb: "Langsam um den Kopf kreisen" },
+  wgs: { hl: "arm", o: -16, a: po(WGS, { W: [86, 100] }), b: po(WGS, { W: [90, 37] }), la: "Großer Ausfallschritt, Hand neben den Fuß", lb: "Arm zur Decke aufdrehen, Blick folgt" },
+  cat: { hl: "torso", a: po(CAT, { h: -55, sp: -15 }), b: po(CAT, { h: 38, sp: 13 }), la: "Rücken rund, Kinn zur Brust", lb: "Leichtes Hohlkreuz, Blick nach vorn" },
+  n90: { view: "f", hl: "leg", a: { S: 54, P: 92, KL: [50, 94], FL: [62, 111], KR: [92, 96], FR: [114, 109], E: [21, 72], W: [26, 92] }, b: { S: 54, P: 92, KL: [68, 96], FL: [46, 109], KR: [110, 94], FR: [98, 111], E: [21, 72], W: [26, 92] }, la: "Beide Knie zur einen Seite kippen", lb: "Langsam zur anderen Seite kippen" },
+  arm: { view: "f", hl: "arm", o: 10, vb: [-4, -8, 168, 126], a: po(FS2, { E: [28, 40], W: [44, 48] }), b: po(FS2, { E: [25, 22], W: [36, 8] }), la: "Arme gestreckt zur Seite", lb: "Große, langsame Kreise" },
+  bridge: { hl: "leg", tr: "P", o: 40, a: { P: [80, 105], t: 180, h: 180, F: [108, 111], kb: [.2, -1], W: [79, 112], eb: [0, 1] }, b: { P: [78, 86], t: 214, h: 180, F: [108, 111], kb: [.2, -1], W: [82, 112], eb: [0, 1] }, la: "Auf dem Rücken liegen, Füße aufstellen", lb: "Hüfte heben, oben kurz halten" }
 };
-var PICMAP = { rowC: "vrow", latcable: "lat", vchest: "chest", dip: "tri", tripush: "tri", rdelt: "rfly" };
+/* Gleiche Bewegung, aber mit Gewichtsstapel statt Scheiben */
+PIC.vchest = po(PIC.chest, { lev: [112, 12], props: SEATM.concat([fr(112, 12, 132, 12), STR]) });
+PIC.latcable = po(PIC.lat, { lev: null, cable: [80, 5], props: [pad(52, 93, 82, 93), fr(64, 98, 64, 112), ["roll", 84, 74], fr(84, 74, 120, 74), fr(80, 5, 136, 5), fr(120, 5, 120, 113), STR] });
+var PICMAP = { rowC: "vrow", dip: "tri", preacher: "bicep", camber: "bicep", bbthrust: "thrust", dbbench: "chestC", dbincline: "chestUp", dbhammer: "dbcurl", kbrow: "dbrow", platetwist: "rtwist" };
 var MOBKEYS = ["wgs", "cat", "n90", "arm", "bridge"];
+function specOf(key) { return PIC[PICMAP[key] || key]; }
 
-function seg(a, b, c) { return '<line class="' + c + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>'; }
-function mir(p) { return [100 - p[0], p[1]]; }
-function fig(spec, f) {
-  var p = spec[f], o = '<line class="g" x1="4" y1="74" x2="96" y2="74"/>';
-  var ac = spec.hl === "arm" ? "hl" : "bd", lc = spec.hl === "leg" ? "hl" : "bd", tc = spec.hl === "torso" ? "hl" : "bd";
-  var A = p.A || p.S;
-  (spec.props || []).concat(spec["p" + f] || []).forEach(function (q) {
-    if (q[0] === "l") o += '<line class="pr" x1="' + q[1] + '" y1="' + q[2] + '" x2="' + q[3] + '" y2="' + q[4] + '"/>';
-    else if (q[0] === "c") o += '<circle class="pc" cx="' + q[1] + '" cy="' + q[2] + '" r="' + q[3] + '"/>';
-    else if (q[0] === "cw" && p.W) { o += seg(p.W, [q[1], q[2]], "cb"); if (spec.front) o += seg(mir(p.W), mir([q[1], q[2]]), "cb"); }
-  });
-  if (p.K2) o += seg(p.P, p.K2, "lm") + seg(p.K2, p.F2, "lm");
-  o += seg(p.S, p.H, "bd");
-  o += p.B ? seg(p.S, p.B, tc) + seg(p.B, p.P, tc) : seg(p.S, p.P, tc);
-  function limb(a, b, c, cls) { return seg(a, b, cls) + seg(b, c, cls); }
-  if (spec.front) {
-    o += seg(A, mir(A), "bd");
-    if (p.K) o += limb(p.P, p.K, p.F, lc) + limb(p.P, mir(p.K), mir(p.F), lc);
-    if (p.E) o += limb(A, p.E, p.W, ac) + limb(mir(A), mir(p.E), mir(p.W), ac) + '<circle class="dot" cx="' + p.W[0] + '" cy="' + p.W[1] + '" r="2.4"/><circle class="dot" cx="' + (100 - p.W[0]) + '" cy="' + p.W[1] + '" r="2.4"/>';
-  } else {
-    if (p.K) o += limb(p.P, p.K, p.F, lc);
-    if (p.E) o += limb(A, p.E, p.W, ac) + '<circle class="dot" cx="' + p.W[0] + '" cy="' + p.W[1] + '" r="2.4"/>';
+function f1(n) { return Math.round(n * 10) / 10; }
+function ln(c, pts) { return '<polyline class="' + c + '" points="' + pts.map(function (p) { return f1(p[0]) + "," + f1(p[1]); }).join(" ") + '"/>'; }
+function ci(c, p, r) { return '<circle class="' + c + '" cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="' + r + '"/>'; }
+function rc(c, x, y, w, h, r) { return '<rect class="' + c + '" x="' + f1(x) + '" y="' + f1(y) + '" width="' + w + '" height="' + h + '" rx="' + (r || 2) + '"/>'; }
+function poseAt(s, k) {
+  var o = {}, j = { p: o }, m;
+  Object.keys(s.a).forEach(function (q) { o[q] = s.b[q] === undefined ? s.a[q] : mix(s.a[q], s.b[q], k); });
+  if (s.view === "f") {
+    var R = function (d) { return [80 + d[0], d[1]]; }, L = function (d) { return [80 - d[0], d[1]]; };
+    j.S = [80, o.S]; j.P = [80, o.P]; j.H = [80, o.H || o.S - 15]; j.SR = [91, o.S]; j.SL = [69, o.S];
+    if (o.C) { m = ik(j.SR, o.C, LA + 4, [1, .6]); j.ER = m[0]; j.WR = m[1]; m = ik(j.SL, o.C, LA + 4, [-1, .6]); j.EL = m[0]; j.WL = m[1]; j.W = o.C; j.one = 1; }
+    else { j.ER = R(o.E); j.EL = L(o.E); j.WR = R(o.W); j.WL = L(o.W); j.W = j.WR; j.E = j.ER; }
+    j.KR = o.KR || R(o.K); j.KL = o.KL || L(o.K); j.FR = o.FR || R(o.F); j.FL = o.FL || L(o.F); j.K = j.KR; j.F = j.FR;
+    return j;
   }
-  return o + '<circle class="hd" cx="' + p.H[0] + '" cy="' + p.H[1] + '" r="6"/>';
+  if (s.view === "t") {
+    var r = o.r || 0, w = r * Math.PI / 180, rot = function (q) { var x = q[0] - 80, y = q[1] - 84; return [80 + x * Math.cos(w) + y * Math.sin(w), 84 - x * Math.sin(w) + y * Math.cos(w)]; };
+    j.r = r; j.SR = rot([97, 84]); j.SL = rot([63, 84]); j.R = rot([80, 50]);
+    if (o.C) {
+      var C = rot(o.C), bx = rot([81, 84.4]), by = rot([79, 84.4]);
+      m = ik(j.SR, C, LA, [bx[0] - 80, bx[1] - 84]); j.ER = m[0]; j.WR = m[1];
+      m = ik(j.SL, C, LA, [by[0] - 80, by[1] - 84]); j.EL = m[0]; j.WL = m[1]; j.W = C; j.one = 1;
+    } else { j.ER = pol(j.SR, o.ua, LA); j.WR = pol(j.ER, o.fa, LA); j.EL = [160 - j.ER[0], j.ER[1]]; j.WL = [160 - j.WR[0], j.WR[1]]; j.W = j.WR; }
+    return j;
+  }
+  j.P = o.P; j.S = pol(o.P, o.t, LT); j.H = pol(j.S, o.h === undefined ? o.t : o.h, 15);
+  if (o.ua !== undefined) { j.E = pol(j.S, o.ua, LA); j.W = pol(j.E, o.fa, LA); }
+  else { m = ik(j.S, o.W || pol(pol(j.S, o.t + 180, o.Wt[0]), o.t - 90, o.Wt[1]), LA, o.eb || [0, 1]); j.E = m[0]; j.W = m[1]; }
+  if (o.W2) { m = ik(j.S, o.W2, LA, [1, 0]); j.E2 = m[0]; j.W2 = m[1]; }
+  if (o.th !== undefined) { j.K = pol(j.P, o.th, LL); j.F = pol(j.K, o.sh, LL); }
+  else { m = ik(j.P, o.F, LL, o.kb); j.K = m[0]; j.F = m[1]; }
+  if (o.F2) { m = ik(j.P, o.F2, LL, o.kb2); j.K2 = m[0]; j.F2 = m[1]; }
+  return j;
 }
-function pics(key, title) {
-  var spec = PIC[PICMAP[key] || key];
-  if (!spec) return "";
-  return '<div class="pics">' + ["a", "b"].map(function (f) {
-    var label = spec[f === "a" ? "la" : "lb"];
-    return '<figure class="pic"><svg viewBox="0 0 100 80" role="img" aria-label="' + esc(label) + '">' + fig(spec, f) + '</svg><figcaption>' + esc(label) + '</figcaption></figure>';
-  }).join("") + '</div>';
+function propSvg(q, k) {
+  if (q[0] === "pad" || q[0] === "fr") return ln(q[0], [[q[1], q[2]], [q[3], q[4]]]);
+  if (q[0] === "roll") return ci("rl", [q[1], q[2]], 6);
+  if (q[0] === "disc") return ci("ds", [q[1], q[2]], 11) + ci("hb", [q[1], q[2]], 2.5);
+  if (q[0] === "bg") return rc("bgp", q[1], q[2], q[3], q[4], 5);
+  var o = rc("sk", q[1], q[2], 22, 62, 3);
+  for (var i = 0; i < 7; i++) o += rc("pl", q[1] + 4, q[2] + 18 + i * 6 - (i < 3 ? k * 12 : 0), 14, 4.6, 1);
+  return o;
 }
+function holdSvg(h, p) {
+  if (h === "grip") return ci("gp", p, 3.6);
+  if (h === "bar") return ci("ds", p, 11) + ci("hb", p, 2.8);
+  if (h === "db") return rc("ds2", p[0] - 10, p[1] - 5, 5.5, 10, 1.5) + rc("ds2", p[0] + 4.5, p[1] - 5, 5.5, 10, 1.5) + ln("gr", [[p[0] - 5, p[1]], [p[0] + 5, p[1]]]);
+  if (h === "kb") return '<path class="gr" d="M' + f1(p[0] - 4) + ' ' + f1(p[1] + 5) + 'v-3a4 4 0 0 1 8 0v3"/>' + ci("ds", [p[0], p[1] + 10], 7);
+  if (h === "ball") return ci("ds", [p[0] + 3, p[1] - 2], 9);
+  if (h === "bag") return rc("ds2", p[0] - 6, p[1] - 12, 15, 24, 6);
+  return "";
+}
+function figSvg(s, k) {
+  var j = poseAt(s, k), o = "", hl = s.hl, A = hl === "arm" ? "w" : "b", G = hl === "leg" ? "w" : "b", SH = hl === "leg" || hl === "shin" ? "w" : "b", T = hl === "torso" ? "w" : "b";
+  if (s.view !== "t") o += ln("gd", [[-10, 115.5], [170, 115.5]]);
+  (s.props || []).forEach(function (q) { o += propSvg(q, k); });
+  if (s.view === "t") {
+    var g = '<g transform="rotate(' + f1(-j.r) + ' 80 84)">';
+    if (s.knee) o += rc("bgp", 58, 72, 44, 28, 6) + ln("leg far", [[72, 86], [70, 56]]) + ln("leg far", [[88, 86], [90, 56]]);
+    if (s.side) o += ln("cb", [j.W, s.side]);
+    o += g + rc(T + "f", 59, 75, 42, 18, 9) + '</g>' + ln("arm " + A, [j.SR, j.ER, j.WR]) + ln("arm " + A, [j.SL, j.EL, j.WL]);
+    return o + holdSvg(s.hold, j.one ? j.W : j.WR) + (j.one ? "" : holdSvg(s.hold, j.WL)) + g + '<path class="hd" d="M76 78l4-6 4 6z"/></g>' + ci("hd", [80, 84], 8.5);
+  }
+  if (s.view === "f") {
+    o += ln("leg " + G, [[86, j.P[1]], j.KR, j.FR]) + ln("leg " + G, [[74, j.P[1]], j.KL, j.FL]);
+    if (s.kpads) o += rc("rl", j.KR[0] + 5, j.KR[1] - 9, 6, 18, 3) + rc("rl", j.KL[0] - 11, j.KL[1] - 9, 6, 18, 3);
+    o += '<path class="tr ' + T + 'f" d="M70 ' + f1(j.S[1]) + 'L90 ' + f1(j.S[1]) + 'L86 ' + f1(j.P[1]) + 'L74 ' + f1(j.P[1]) + 'Z"/>';
+    if (s.cross) o += ln("cb", [j.WR, [80 - s.cross[0] - 4, s.cross[1]]]) + ln("cb", [j.WL, [80 + s.cross[0] + 4, s.cross[1]]]);
+    o += ln("nk", [[80, j.S[1]], j.H]) + ci(j.p.H ? "hd ho" : "hd", j.H, 8) + ln("arm " + A, [j.SR, j.ER, j.WR]) + ln("arm " + A, [j.SL, j.EL, j.WL]);
+    if (s.epads) o += ci("rl", [j.ER[0] + 1, j.ER[1] + 1], 5.5) + ci("rl", [j.EL[0] - 1, j.EL[1] + 1], 5.5);
+    return o + holdSvg(s.hold, j.one ? j.W : j.WR) + (j.one ? "" : holdSvg(s.hold, j.WL));
+  }
+  var foot = s.toe || pol(j.F, s.foot !== undefined ? s.foot : j.p.sh !== undefined ? j.p.sh + 75 : 0, 8);
+  if (s.back) o += ln("pad", [pol(j.S, j.p.t + 90, s.back), pol(j.P, j.p.t + 90, s.back)]);
+  if (s.cable) o += ln("cb", [j.W, s.cable]);
+  if (s.lev) o += ln("lv", [s.lev, j.W]) + ci("pv", s.lev, 3.5);
+  if (j.E2) o += ln("arm far", [j.S, j.E2, j.W2]);
+  if (j.K2) o += ln("leg far", [j.P, j.K2, j.F2, pol(j.F2, j.F2[1] < 100 ? 180 : 0, 6)]);
+  if (s.plate) {
+    var c0 = pol(foot, s.foot - 90, 8), c1 = pol(j.F, s.foot - 90, 8);
+    if (s.disc) o += ci("ds", pol(c1, s.foot - 90, 14), 12) + ci("hb", pol(c1, s.foot - 90, 14), 2.8);
+    o += ln("pad", [pol(c0, s.foot, 10), pol(c1, s.foot + 180, 10)]);
+  }
+  o += ln("leg " + G, [j.P, j.K]) + ln("leg " + SH, [j.K, j.F]) + ln("ft " + SH, [j.F, foot]);
+  if (s.piv) { var rr = pol(j.F, j.p.sh + 90, 10); o += ln("lv", [j.K, rr]) + ci("pv", j.K, 3.5) + ci("rl", rr, 6); }
+  if (s.roll) o += ci("rl", pol(pol(j.S, j.p.t + 180, 5), j.p.t + s.roll, 12), 6.5);
+  if (s.kpad) o += ln("pad", [[j.K[0] - 10, j.K[1] - 9], [j.K[0] + 5, j.K[1] - 9]]);
+  if (j.p.sp !== undefined) o += '<path class="ts ' + T + '" d="M' + f1(j.P[0]) + ' ' + f1(j.P[1]) + 'Q' + f1((j.S[0] + j.P[0]) / 2) + ' ' + f1((j.S[1] + j.P[1]) / 2 + j.p.sp * 1.5) + ' ' + f1(j.S[0]) + ' ' + f1(j.S[1]) + '"/>';
+  else o += ln("ts " + T, [j.P, j.S]);
+  o += ln("nk", [j.S, j.H]) + ci("hd", j.H, 8);
+  if (s.hold === "shp") o += ln("pad", [pol(j.S, j.p.t + 90, 5), pol(j.S, j.p.t - 60, 8)]);
+  var d = s.hold === "barS" ? pol(j.S, j.p.t + 120, 8) : s.hold === "barP" ? pol(j.P, 100, 12) : null, under = /^(bar|kb|bag|ball)$/.test(s.hold || "");
+  if (d) o += holdSvg("bar", d);
+  if (under) o += holdSvg(s.hold, j.W);
+  return o + ln("arm " + A, [j.S, j.E, j.W]) + (under || d ? "" : holdSvg(s.hold, j.W));
+}
+/* Pfeil entlang der echten Bewegung, seitlich versetzt, damit er die Figur nicht verdeckt. */
+function arrowSvg(s) {
+  var pts = [], raw = [], i, d = s.o || 0;
+  if (s.dir) pts = [[62, 6], [84, 6], [104, 6]];
+  else if (!d) return "";
+  else {
+    for (i = 0; i <= 12; i++) raw.push(poseAt(s, i / 12)[s.tr || "W"]);
+    for (i = 0; i <= 12; i++) {
+      var p = raw[Math.max(0, i - 1)], q = raw[Math.min(12, i + 1)], x = q[0] - p[0], y = q[1] - p[1], l = Math.sqrt(x * x + y * y) || 1;
+      pts.push([raw[i][0] - y / l * d, raw[i][1] + x / l * d]);
+    }
+  }
+  var n = pts.length, e = pts[n - 1], b = pts[Math.max(0, n - 4)], a = Math.atan2(e[1] - b[1], e[0] - b[0]), t = [e[0] + Math.cos(a) * 5, e[1] + Math.sin(a) * 5];
+  function wing(z) { return [t[0] - Math.cos(a + z) * 9, t[1] - Math.sin(a + z) * 9]; }
+  return ln("aw", pts.concat([t])) + ln("aw", [wing(.6), t, wing(-.6)]);
+}
+function svgOf(s, k, arrow) {
+  return '<svg class="fg" viewBox="' + (s.vb || (s.view === "t" ? [20, 28, 120, 90] : [0, 0, 160, 120])).join(" ") + '" aria-hidden="true"><g>' + figSvg(s, k) + '</g>' + (arrow ? arrowSvg(s) : '') + '</svg>';
+}
+function thumb(key) { var s = specOf(key); return s ? svgOf(s, 1, false) : ""; }
+function still() { return matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function pics(key) {
+  var s = specOf(key); if (!s) return "";
+  var cap = '<ol class="phs"><li class="on"><b>1</b><span>' + esc(s.la) + '</span></li><li' + (still() ? ' class="on"' : '') + '><b>2</b><span>' + esc(s.lb) + '</span></li></ol>';
+  var tag = s.view ? '<span class="vw">' + (s.view === "t" ? 'Von oben gesehen' : 'Von vorn gesehen') + '</span>' : '';
+  if (still()) return '<div class="mv"><div class="two">' + svgOf(s, 0, true) + svgOf(s, 1, false) + '</div>' + tag + cap + '</div>';
+  return '<div class="mv" data-mv="' + esc(PICMAP[key] || key) + '">' + svgOf(s, 0, true) + tag + cap + '</div>';
+}
+/* Eine Schleife für alle sichtbaren Bilder: 1 halten, bewegen, 2 halten, langsam zurück. */
+var mvLast = 0;
+function mvPhase(t) {
+  t = t % 4200;
+  var k = t < 900 ? 0 : t < 1800 ? (t - 900) / 900 : t < 2800 ? 1 : 1 - (t - 2800) / 1400;
+  return k * k * (3 - 2 * k);
+}
+function mvTick(now) {
+  requestAnimationFrame(mvTick);
+  if (now - mvLast < 33) return;
+  mvLast = now;
+  var els = document.querySelectorAll("[data-mv]"), k = mvPhase(now);
+  for (var i = 0; i < els.length; i++) {
+    var r = els[i].getBoundingClientRect();
+    if (!r.height || r.bottom < 0 || r.top > innerHeight) continue;
+    els[i].querySelector("svg.fg > g").innerHTML = figSvg(PIC[els[i].dataset.mv], k);
+    var li = els[i].querySelectorAll(".phs li");
+    li[0].classList.toggle("on", k <= .5); li[1].classList.toggle("on", k > .5);
+  }
+}
+if (!still()) requestAnimationFrame(mvTick);
 
 /* ---------- Symbole ---------- */
 var ICON = {
@@ -1132,16 +1377,25 @@ function setsText(sets) {
 }
 
 /* ---------- Training ---------- */
-var sel = {}, askKg = "", sheetMode = null;
-function exOpen(id, p, w) {
-  var k = "e-" + id;
-  if (openSet[k] !== undefined) return openSet[k];
-  var ids = PLANS[p].ex;
-  if (ids.some(function (x) { return openSet["e-" + x]; })) return false;
-  for (var i = 0; i < ids.length; i++) if (!S.done[doneKey(p, w, ids[i])]) return ids[i] === id;
-  return false;
+/* Zwei Ansichten: Tagesübersicht (focus = null) und eine Übung pro Bildschirm (focus = Übungs-ID oder "mob" für das Aufwärmen). */
+var sel = {}, askKg = "", sheetMode = null, focus = null, FKEY = "kw24.focus";
+function saveFocus() { try { if (focus) localStorage.setItem(FKEY, JSON.stringify({ id: focus, k: S.plan + "|" + S.week, t: Date.now() })); else localStorage.removeItem(FKEY); } catch (e) {} }
+function inFocusHist() { try { return !!(history.state && history.state.kf); } catch (e) { return false; } }
+function goFocus(id) {
+  focus = id; sel = {}; askKg = ""; saveFocus();
+  try { if (!inFocusHist()) history.pushState({ kf: 1 }, ""); } catch (e) {}
+  render(); window.scrollTo(0, 0);
 }
-function resetOpen() { sel = {}; askKg = ""; Object.keys(openSet).forEach(function (k) { if (/^[ehm]-/.test(k)) delete openSet[k]; }); }
+function leaveFocus() {
+  focus = null; sel = {}; askKg = ""; saveFocus();
+  try { if (inFocusHist()) history.back(); } catch (e) {}
+}
+window.addEventListener("popstate", function () {
+  if (!focus || inFocusHist()) return;
+  if (sheetMode) closeSheet();
+  focus = null; sel = {}; askKg = ""; saveFocus(); tab = "train"; render(); window.scrollTo(0, 0);
+});
+function resetOpen() { sel = {}; askKg = ""; if (focus) leaveFocus(); Object.keys(openSet).forEach(function (k) { if (/^[hm]-/.test(k)) delete openSet[k]; }); }
 function workRows(p) { return setRows(PLANS[p].sets).slice(1); }
 function isOk(id, p, w, i, sets) { return !!(sets[i].ok || (i > 0 && S.done[doneKey(p, w, id)])); }
 function curSet(id, p, w) {
@@ -1155,67 +1409,101 @@ function nextDay(p, w) {
   for (var i = ks.indexOf(p) + 1; i < ks.length; i++) if (!dayDone(ks[i], w)) return { p: ks[i], w: w };
   return { p: ks[0], w: Math.min(MAXW, w + 1) };
 }
+function nextEx(p, w, after) {
+  var ids = PLANS[p].ex, at = ids.indexOf(after);
+  return ids.slice(at + 1).concat(ids.slice(0, at + 1)).filter(function (x) { return x !== after && !S.done[doneKey(p, w, x)]; })[0];
+}
+function begun(p, w) { return PLANS[p].ex.some(function (id) { return S.done[doneKey(p, w, id)] || getSets(id, w, p).some(function (x) { return x.ok; }); }); }
+function reps(e) { return e.lo + '–' + e.hi + ' ' + (e.per === "Meter" ? "Meter" : "Wiederholungen" + (e.per ? " " + e.per : "")); }
+function segs(ids, p, w, cur) { return '<div class="seg" aria-hidden="true">' + ids.map(function (id) { return '<span class="' + (S.done[doneKey(p, w, id)] ? "on" : id === cur ? "cur" : "") + '"></span>'; }).join("") + '</div>'; }
+
+function tabName(k) {
+  var d = PLANS[k], n = Object.keys(PLANS).length;
+  return n <= 3 && d.title.length <= 10 ? d.title : /^\d$/.test(d.tab) && n <= 4 ? "Tag " + d.tab : d.tab;
+}
+
 function viewTrain() {
   if (bld) return viewBuilder();
   if (S.prog === "mein" && !S.custom) return viewCustomEmpty();
-  var p = S.plan, w = S.week, plan = PLANS[p], ids = plan.ex, total = ids.length, done = countDone(p, w), mobKey = p + "|" + w;
-  var h = '<div class="bar"><div class="barrow"><div class="pps">' + Object.keys(PLANS).map(function (k) {
-    var f = dayDone(k, w);
-    return '<button class="pp' + (f ? ' fin' : '') + '" data-p="' + k + '" data-c="' + PLANS[k].c + '" data-act="plan" aria-pressed="' + (k === p) + '" aria-label="' + esc(PLANS[k].title) + (f ? ', erledigt' : '') + '">' + esc(PLANS[k].tab) + '</button>';
-  }).join("") + '</div><button class="wkbtn" data-act="sheet" aria-label="Woche ' + w + ', Plan und Woche ändern">Woche ' + w + ic("tune") + '</button></div>' +
-    '<div class="seg" role="img" aria-label="' + done + ' von ' + total + ' Übungen erledigt">' + ids.map(function (id) { return '<span class="' + (S.done[doneKey(p, w, id)] ? "on" : "") + '"></span>'; }).join("") + '</div></div>';
-  h += '<div><h1>' + esc(plan.title) + '</h1><div class="small muted">' + (plan.sub ? esc(plan.sub) + ' · ' : '') + done + ' von ' + total + ' erledigt</div></div>';
-  if (!S.ts) h += '<section class="card backup"><h2>Passt der Plan für dich?</h2><div class="small muted">Eingestellt sind 3 Trainings pro Woche, Stufe Mittel. Das kannst du jederzeit oben rechts ändern.</div><div class="btns eq"><button class="btn" data-act="sheet">Plan ändern</button><button class="btn fill" data-act="planok">Passt so</button></div></section>';
+  var p = S.plan, w = S.week, plan = PLANS[p], ids = plan.ex;
+  if (focus === "mob") return viewMob(p, w);
+  if (focus && ids.indexOf(focus) >= 0) return viewEx(focus, p, w);
+  focus = null;
+  var total = ids.length, done = countDone(p, w), on = begun(p, w), ready = done === total, fin = S.fin[p + "|" + w];
+  var h = '<div class="dayhead"><b>Woche ' + w + '</b><button class="wkbtn" data-act="sheet">' + ic("tune") + 'Plan ändern</button></div>' +
+    '<div class="pps" role="group" aria-label="Trainings dieser Woche">' + Object.keys(PLANS).map(function (k) {
+      var f = dayDone(k, w);
+      return '<button class="pp' + (f ? ' fin' : '') + '" data-p="' + k + '" data-c="' + PLANS[k].c + '" data-act="plan" aria-pressed="' + (k === p) + '" aria-label="' + esc(PLANS[k].title) + (f ? ', erledigt' : '') + '">' + esc(tabName(k)) + (f ? ic("check") : '') + '</button>';
+    }).join("") + '</div>';
+  h += '<div><h1>' + esc(plan.title) + '</h1><div class="muted">' + (plan.sub ? esc(plan.sub) : '') + '</div></div>';
+  if (!S.ts) h += '<section class="card backup"><h2>Passt der Plan für dich?</h2><div class="small muted">Eingestellt sind 3 Trainings pro Woche, Stufe Mittel. Das kannst du jederzeit oben rechts ändern.</div><div class="btns eq"><button class="btn" data-act="sheet">Plan ändern</button><button class="btn" data-act="planok">Passt so</button></div></section>';
   var pr = PROGRAMS[S.prog];
   if (pr && pr.hint) h += '<details class="tip" data-od="hint"' + (openSet.hint ? " open" : "") + '><summary>Wichtig für diesen Plan' + CHEV + '</summary><p>' + esc(pr.hint) + '</p></details>';
-  h += '<details class="card mob" data-od="mob"' + (openSet.mob ? " open" : "") + '><summary class="head"><div><div class="exname">Aufwärmen</div><div class="exline">5 Mobility-Übungen</div></div>' + CHEV +
-    '<button class="check" data-act="mob" aria-pressed="' + !!S.mob[mobKey] + '" aria-label="Aufwärmen erledigt">' + ic("check") + '</button></summary><ul>' +
-    MOBILITY.map(function (m, i) { return '<li>' + esc(m[0]) + ' <span>' + esc(m[1]) + '</span><div class="small muted">' + esc(m[2]) + '</div>' + pics(MOBKEYS[i]) + '</li>'; }).join("") + '</ul></details>';
-  ids.forEach(function (id, i) { h += exCard(id, i + 1, p, w); });
-
+  h += '<div class="dayprog"><span>' + (ready ? 'Alle Übungen erledigt' : done ? done + ' von ' + total + ' Übungen erledigt' : total + ' Übungen, je ' + (plan.sets || 3) + ' Sätze') + '</span>' + segs(ids, p, w) + '</div>';
+  var mobOn = !!S.mob[p + "|" + w];
+  h += '<div class="card list"><button class="item' + (mobOn ? ' done' : '') + '" data-act="go" data-ex="mob"><span class="th">' + thumb("cat") + '</span><span class="tx"><span class="exname">Aufwärmen</span><span class="exline">' + (mobOn ? 'Erledigt' : '5 Bewegungen, etwa 5 Minuten') + '</span></span>' + (mobOn ? ic("check", "okc") : ic("right", "chev")) + '</button>';
+  ids.forEach(function (id) { h += exItem(id, p, w); });
+  h += '</div>';
   var note = S.notes[p + "|" + w] || "", old = S.notes[p + "|" + (w - 1)] || "", noteOpen = openSet.note !== undefined ? openSet.note : !!note;
   h += '<details class="card" data-od="note"' + (noteOpen ? " open" : "") + '><summary class="head"><div><div class="exname">Notizen</div><div class="exline">' + (old ? 'Letzte Woche: ' + esc(old) : 'Schmerzen, Besonderheiten') + '</div></div>' + CHEV + '</summary>' +
     '<div class="inner"><label class="sr" for="note">Notizen, Schmerzen, Besonderheiten</label><textarea id="note" data-note="' + p + '|' + w + '" placeholder="z. B. Schulter links zwickt bei Seitheben">' + esc(note) + '</textarea></div></details>';
-  h += '<button class="btn go' + (done === total ? ' fill' : '') + '" data-act="sum">' + (S.fin[p + "|" + w] ? 'Zusammenfassung ansehen' : 'Training abschließen') + '</button>';
-  return h + foot();
+  if (on && !ready) h += '<button class="link" data-act="sum">Training vorzeitig beenden</button>';
+  h += foot();
+  return h + '<div class="cta">' + (ready ? '<button class="btn fill go" data-act="sum">' + (fin ? 'Zusammenfassung ansehen' : 'Training abschließen') + '</button>'
+    : '<button class="btn fill go" data-act="start">' + (on ? 'Training fortsetzen' : 'Training starten') + '</button>') + '</div>';
 }
-function exCard(id, n, p, w) {
-  var e = exOf(id, p), m = e.m ? MACHINES[e.m] : null, sets = getSets(id, w, p), s = suggest(id, w, p);
-  var isDone = !!S.done[doneKey(p, w, id)], open = exOpen(id, p, w), today = setsText(sets), setup = e.m && S.setup[e.m];
-  var goal = 'Ziel ' + e.lo + '–' + e.hi + ' ' + (e.per === "Meter" ? "Meter" : "Wdh" + (e.per ? " " + e.per : ""));
-  var line = open ? goal + (setup ? ' · ' + setup : '') : (today || goal + (s.top != null ? ' · ' + (s.up ? 'heute ' + fmt(s.next) : 'zuletzt ' + fmt(s.top)) + ' kg' : ''));
-  var h = '<details class="card ex' + (isDone ? " done" : "") + '" id="ex-' + id + '"' + (open ? " open" : "") + '><summary class="head exsum" data-ex="' + id + '"><span class="num">' + (isDone ? ic("check") : n) + '</span>' +
-    '<div><div class="exname">' + esc(e.name) + '</div><div class="exline">' + esc(line) + '</div></div>' + CHEV + '</summary>';
-  if (!open) return h + '</details>';
-  h += '<div class="inner">';
+function exItem(id, p, w) {
+  var e = exOf(id, p), s = suggest(id, w, p), isDone = !!S.done[doneKey(p, w, id)], today = setsText(getSets(id, w, p)), t = thumb(id);
+  var line = today ? today : isDone ? 'Erledigt' : reps(e) + (s.top != null ? ', ' + (s.up ? 'heute ' + fmt(s.next) : 'zuletzt ' + fmt(s.top)) + ' kg' : '');
+  return '<button class="item' + (isDone ? ' done' : '') + '" data-act="go" data-ex="' + id + '"><span class="th">' + (t || ic("train")) + '</span><span class="tx"><span class="exname">' + esc(e.name) + '</span><span class="exline">' + esc(line) + '</span></span>' + (isDone ? ic("check", "okc") : ic("right", "chev")) + '</button>';
+}
+function focusBar(title, ids, p, w, cur) {
+  return '<div class="bar"><div class="barrow"><button class="back" data-act="over">' + ic("left") + 'Übersicht</button><span class="pos">' + title + '</span></div>' + segs(ids, p, w, cur) + '</div>';
+}
+function viewMob(p, w) {
+  var ids = PLANS[p].ex, on = !!S.mob[p + "|" + w];
+  return focusBar('Aufwärmen', ids, p, w) + '<h1>Aufwärmen</h1>' +
+    MOBILITY.map(function (m, i) { return '<section class="card mob"><div><div class="exname">' + esc(m[0]) + '</div><div class="exline">' + esc(m[1]) + '</div></div>' + pics(MOBKEYS[i]) + '<div class="small muted">' + esc(m[2]) + '</div></section>'; }).join("") +
+    '<div class="cta two"><button class="btn" data-act="mobskip">' + (on ? 'Weiter' : 'Überspringen') + '</button><button class="btn fill" data-act="mobok">' + (on ? 'Haken entfernen' : 'Aufwärmen fertig') + '</button></div>';
+}
+function viewEx(id, p, w) {
+  var ids = PLANS[p].ex, n = ids.indexOf(id), e = exOf(id, p), m = e.m ? MACHINES[e.m] : null, sets = getSets(id, w, p), s = suggest(id, w, p);
+  var isDone = !!S.done[doneKey(p, w, id)], setup = e.m && S.setup[e.m], cur = curSet(id, p, w), started = sets.some(function (x, i) { return i > 0 && x.ok; });
+  var h = focusBar('Übung ' + (n + 1) + ' von ' + ids.length, ids, p, w, id);
+  h += '<div class="exhead"><h1>' + esc(e.name) + '</h1>' + (m ? '<div class="small muted">Gerät: ' + esc(m.name) + (setup ? ' · ' + esc(setup) : '') + '</div>' : '') + '</div>' + pics(id);
   var tip = PLANS[p].tips && PLANS[p].tips[id];
   if (tip) h += '<div class="tip">' + esc(tip) + '</div>';
-  var started = sets.some(function (x, i) { return i > 0 && x.ok; });
   if (s.can && !started && !isDone) {
     h += s.up ? '<div class="up"><span>Letztes Mal alles geschafft: heute ' + fmt(s.next) + ' statt ' + fmt(s.top) + ' kg</span><button data-act="keep" data-ex="' + id + '">Bei ' + fmt(s.top) + ' bleiben</button></div>'
               : '<div class="up keep"><span>Du bleibst bei ' + fmt(s.top) + ' kg</span><button data-act="keep" data-ex="' + id + '">Doch ' + fmt(s.next) + ' kg</button></div>';
-  } else if (s.last && !isDone) h += '<div class="small muted">Letztes Mal: ' + esc(setsText(s.last.sets)) + '</div>';
-  var cur = curSet(id, p, w);
-  h += '<div class="sets">' + setRows(PLANS[p].sets).map(function (i) { return i === cur ? setPanel(id, i, p, w, e, sets) : setRow(id, i, p, w, e, sets); }).join("") + '</div>';
-  if (!isDone) h += '<button class="link" data-act="exall" data-ex="' + id + '">' + (s.top != null || topOf(sets) != null ? 'Alle Sätze wie vorgeschlagen abhaken' : 'Übung ohne Werte abhaken') + '</button>';
-  if (HOW[id]) {
-    h += '<details class="mach" data-od="h-' + id + '"' + (openSet["h-" + id] ? " open" : "") + '><summary><b>Anleitung</b>' + CHEV + '</summary>' + pics(id) + '<ol class="how">' +
-      HOW[id].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ol></details>';
   }
+  h += '<section class="work"><div class="stabs">' + workRows(p).map(function (i) { return setTab(id, i, p, w, e, sets, cur); }).join("") + '</div>';
+  if (cur !== undefined) h += setPanel(id, cur, p, w, e, sets, s);
+  else {
+    var nx = nextEx(p, w, id);
+    h += '<div class="now fin"><div class="tt">' + ic("check") + 'Übung erledigt</div>' + (nx ? '<button class="btn fill go" data-act="go" data-ex="' + nx + '">Weiter: ' + esc(exOf(nx, p).name) + '</button>' : '<button class="btn fill go" data-act="sum">Training abschließen</button>') + '</div>';
+  }
+  h += '</section>';
+  var g0 = sets[0].ok ? 'Aufwärmsatz: ' + (setText(e, sets[0].kg, sets[0].reps) || 'erledigt') : 'Aufwärmsatz eintragen';
+  h += '<div class="links">';
+  if (cur !== 0 && !isDone && (!started || sets[0].ok)) h += '<button class="link" data-act="sel" data-ex="' + id + '" data-i="0">' + esc(g0) + '</button>';
+  if (!isDone && cur !== 0) h += '<button class="link" data-act="exall" data-ex="' + id + '">' + (s.top != null || topOf(sets) != null ? 'Alle Sätze wie vorgeschlagen abhaken' : 'Übung ohne Werte abhaken') + '</button>';
+  h += '</div><section class="card more">';
+  if (HOW[id]) h += '<details class="mach" data-od="h-' + id + '"' + (openSet["h-" + id] ? " open" : "") + '><summary><b>Genaue Anleitung</b>' + CHEV + '</summary><ol class="how">' +
+      HOW[id].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ol></details>';
   if (m) h += '<details class="mach" data-od="m-' + id + '"' + (openSet["m-" + id] ? " open" : "") + '><summary><span><b>Gerät und Einstellung</b>' + (setup ? ' · ' + esc(setup) : '') + '</span>' + CHEV + '</summary>' + machineBody(e.m, m.name) + '</details>';
-  return h + '</div></details>';
+  h += '</section><div class="btns eq">' + (n > 0 ? '<button class="btn" data-act="go" data-ex="' + ids[n - 1] + '">Vorherige</button>' : '<button class="btn" data-act="go" data-ex="mob">Aufwärmen</button>') +
+    (n < ids.length - 1 ? '<button class="btn" data-act="go" data-ex="' + ids[n + 1] + '">' + (isDone ? 'Nächste' : 'Später machen') + '</button>' : '<button class="btn" data-act="over">Übersicht</button>') + '</div>';
+  return h;
 }
-function setRow(id, i, p, w, e, sets) {
-  var st = sets[i], ok = isOk(id, p, w, i, sets), g = ghost(id, w, p, i), name = i === 0 ? 'Aufwärmen' : 'Satz ' + i;
-  var txt = setText(e, st.kg != null ? st.kg : g.kg, st.reps != null ? st.reps : g.reps);
-  if (i === 0) txt = g.kg == null && st.kg == null ? 'optional' : 'optional, ' + txt;
-  var val = ok ? '<b>' + esc(setText(e, st.kg, st.reps) || 'erledigt') + '</b>' : '<span class="ghost">' + esc(txt) + '</span>';
-  return '<button class="srow" data-act="sel" data-ex="' + id + '" data-i="' + i + '" aria-label="' + name + (ok ? ' ändern' : ' öffnen') + '"><span>' + name + '</span>' + val + (ok ? ic("check") : '<i></i>') + '</button>';
+function setTab(id, i, p, w, e, sets, cur) {
+  var ok = isOk(id, p, w, i, sets), st = sets[i], v = st.kg != null ? fmt(st.kg) + (st.reps != null ? '×' + st.reps : '') : st.reps != null ? st.reps + '×' : '';
+  return '<button class="stab' + (ok ? ' ok' : '') + '" data-act="sel" data-ex="' + id + '" data-i="' + i + '" aria-pressed="' + (i === cur) + '"><span>Satz ' + i + '</span>' + (ok ? '<b>' + (v ? esc(v) : ic("check")) + '</b>' : '<b>' + (i === cur ? 'jetzt' : '–') + '</b>') + '</button>';
 }
 function goLabel(id, i, p, w) {
-  var st = getSets(id, w, p)[i], g = ghost(id, w, p, i), kg = st.kg != null ? st.kg : g.kg, reps = st.reps != null ? st.reps : g.reps;
+  var st = getSets(id, w, p)[i], g = ghost(id, w, p, i), kg = st.kg != null ? st.kg : g.kg, r = st.reps != null ? st.reps : g.reps;
   if (kg == null && askKg === id + i) return 'Ohne Gewicht abhaken';
-  return (i === 0 ? 'Aufwärmen' : 'Satz ' + i) + ' fertig: ' + setText(exOf(id, p), kg, reps);
+  return (i === 0 ? 'Aufwärmsatz' : 'Satz ' + i) + ' fertig' + (kg == null ? '' : ': ' + setText(exOf(id, p), kg, r));
 }
 function stepper(kind, id, i, label, val, ph) {
   var isKg = kind === "kg";
@@ -1223,10 +1511,11 @@ function stepper(kind, id, i, label, val, ph) {
     '<input id="' + kind + '-' + id + '" type="text" autocomplete="off" enterkeyhint="' + (isKg ? "next" : "done") + '" inputmode="' + (isKg ? "decimal" : "numeric") + '" data-' + (isKg ? "kg" : "reps") + '="' + id + '" data-i="' + i + '" value="' + esc(fmt(val)) + '" placeholder="' + esc(ph == null ? "–" : fmt(ph)) + '">' +
     '<button data-act="' + kind + '" data-ex="' + id + '" data-i="' + i + '" data-d="1" aria-label="' + esc(label) + ' mehr">+</button></div></div>';
 }
-function setPanel(id, i, p, w, e, sets) {
+function setPanel(id, i, p, w, e, sets, s) {
   var st = sets[i], ok = isOk(id, p, w, i, sets), g = ok ? { kg: null, reps: null } : ghost(id, w, p, i);
-  var h = '<div class="now"><div class="tt">' + (i === 0 ? 'Aufwärmsatz' : 'Satz ' + i + ' von ' + workRows(p).length) + '</div><div class="duo">' +
-    stepper("kg", id, i, "Gewicht in kg", st.kg, g.kg) + stepper("rp", id, i, e.per === "Meter" ? "Meter" : "Wdh" + (e.per ? " " + e.per : ""), st.reps, g.reps) + '</div>';
+  var note = i === 0 ? 'Leicht, etwa halbes Gewicht. Zählt nicht als Satz.' : s.last ? 'Ziel: ' + reps(e) + '. Letztes Mal: ' + setsText(s.last.sets) : g.kg == null && st.kg == null ? 'Nimm ein Gewicht, mit dem du ' + reps(e) + ' sauber schaffst.' : 'Ziel: ' + reps(e);
+  var h = '<div class="now"><div class="small">' + (i === 0 ? '<b>Aufwärmsatz.</b> ' : '') + esc(note) + '</div><div class="duo">' +
+    stepper("kg", id, i, "Gewicht in kg", st.kg, g.kg) + stepper("rp", id, i, e.per === "Meter" ? "Meter" : e.per ? "Wdh " + e.per : "Wiederholungen", st.reps, g.reps) + '</div>';
   if (askKg === id + i) h += '<div class="ask" role="alert">Trag dein Gewicht ein, dann schlägt die App es nächstes Mal vor.</div>';
   if (ok) h += '<div class="btns eq"><button class="btn" data-act="setundo" data-ex="' + id + '" data-i="' + i + '">Haken entfernen</button><button class="btn fill" data-act="selx">Übernehmen</button></div>';
   else h += '<button class="btn fill go" id="go-' + id + '" data-act="setok" data-ex="' + id + '" data-i="' + i + '">' + esc(goLabel(id, i, p, w)) + '</button>';
@@ -1247,20 +1536,17 @@ function afterSet(id) {
   sel = {}; askKg = "";
   if (!left.length) { finishEx(id); return; }
   var i = left[0], g = ghost(id, w, p, i);
-  startTimer(S.rest, "Danach Satz " + i + ": " + setText(exOf(id, p), sets[i].kg != null ? sets[i].kg : g.kg, sets[i].reps != null ? sets[i].reps : g.reps));
+  startTimer(S.rest, "Pause. Danach Satz " + i + ": " + setText(exOf(id, p), sets[i].kg != null ? sets[i].kg : g.kg, sets[i].reps != null ? sets[i].reps : g.reps));
   render();
 }
 function finishEx(id) {
-  var p = S.plan, w = S.week, ids = PLANS[p].ex, at = ids.indexOf(id);
+  var p = S.plan, w = S.week;
   S.done[doneKey(p, w, id)] = 1; sel = {}; askKg = ""; touch();
-  var next = ids.slice(at + 1).concat(ids.slice(0, at)).filter(function (x) { return !S.done[doneKey(p, w, x)]; })[0];
-  ids.forEach(function (x) { delete openSet["e-" + x]; });
-  if (!next) { stopTimer(); render(); openSheet("sum"); return; }
-  openSet["e-" + next] = true;
-  startTimer(S.rest, "Danach: " + exOf(next, p).name);
-  render(); showEx(next);
+  var next = nextEx(p, w, id);
+  if (!next) { stopTimer(); leaveFocus(); render(); window.scrollTo(0, 0); openSheet("sum"); return; }
+  startTimer(S.rest, "Pause. Danach: " + exOf(next, p).name);
+  goFocus(next);
 }
-function showEx(id) { setTimeout(function () { var el = document.getElementById("ex-" + id); if (el) el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 60); }
 
 /* ---------- Auswahlfenster: Plan oder Abschluss ---------- */
 function sheetEl() { return document.getElementById("sheet"); }
@@ -1453,20 +1739,22 @@ document.addEventListener("click", function (ev) {
   }
   var b = ev.target.closest("[data-act]");
   if (!b) {
-    var sm = ev.target.closest(".exsum");
-    if (sm) {
-      ev.preventDefault();
-      var xo = sm.dataset.ex, was = exOpen(xo, S.plan, S.week);
-      PLANS[S.plan].ex.forEach(function (x) { openSet["e-" + x] = false; });
-      openSet["e-" + xo] = !was; sel = {}; askKg = "";
-      render();
-      var fs = document.querySelector('.exsum[data-ex="' + xo + '"]'); if (fs) fs.focus({ preventScroll: true });
-      if (!was) showEx(xo);
-    }
     return;
   }
   var a = b.dataset.act;
-  if (a === "tab") { tab = b.dataset.t; render(); window.scrollTo(0, 0); }
+  if (a === "tab") { if (tab === "train" && b.dataset.t === "train" && focus) leaveFocus(); tab = b.dataset.t; render(); window.scrollTo(0, 0); }
+  else if (a === "go") goFocus(b.dataset.ex);
+  else if (a === "over") { leaveFocus(); render(); window.scrollTo(0, 0); }
+  else if (a === "start") {
+    if (!S.ts) touch();
+    var fresh0 = !begun(S.plan, S.week) && !S.mob[S.plan + "|" + S.week];
+    goFocus(fresh0 ? "mob" : nextEx(S.plan, S.week, null));
+  }
+  else if (a === "mobok" || a === "mobskip") {
+    var mk = S.plan + "|" + S.week;
+    if (a === "mobok") { if (S.mob[mk]) { delete S.mob[mk]; touch(); render(); return; } S.mob[mk] = 1; touch(); }
+    goFocus(nextEx(S.plan, S.week, null) || PLANS[S.plan].ex[0]);
+  }
   else if (a === "sheet") openSheet("plan");
   else if (a === "sheetx") closeSheet();
   else if (a === "planok") { touch(); render(); }
@@ -1475,7 +1763,7 @@ document.addEventListener("click", function (ev) {
     var nd = nextDay(S.plan, S.week);
     S.fin[S.plan + "|" + S.week] = Date.now(); S.plan = nd.p; S.week = nd.w;
     closeSheet(); stopTimer(); if (tWake) tWake.release().catch(function () {});
-    resetOpen(); delete openSet.note; delete openSet.mob; touch(); render(); window.scrollTo(0, 0);
+    resetOpen(); delete openSet.note; touch(); render(); window.scrollTo(0, 0);
   }
   else if (a === "rest") { S.rest = +b.dataset.s; touch(); render(); }
   else if (a === "plan") { S.plan = b.dataset.p; resetOpen(); delete openSet.note; touch(); render(); window.scrollTo(0, 0); }
@@ -1508,7 +1796,6 @@ document.addEventListener("click", function (ev) {
     workRows(S.plan).forEach(function (i) { var x = getSets(ai, S.week)[i]; if (!x.ok && (x.kg != null || ghost(ai, S.week, S.plan, i).kg != null)) commitSet(ai, i); });
     finishEx(ai);
   }
-  else if (a === "mob") { ev.preventDefault(); var mk = S.plan + "|" + S.week; if (S.mob[mk]) delete S.mob[mk]; else { S.mob[mk] = 1; openSet.mob = false; } touch(); render(); }
   else if (a === "kg" || a === "rp") {
     var id = b.dataset.ex, si = +b.dataset.i, inp = document.getElementById(a + "-" + id), dir = +b.dataset.d, g = ghost(id, S.week, S.plan, si), base = num(inp.value), nv;
     if (a === "kg") { nv = stepKg(id, base == null ? g.kg || 0 : base, dir * 2.5); setSet(id, S.week, si, { kg: nv, ak: 0 }); }
@@ -1672,6 +1959,7 @@ document.addEventListener("keydown", function (ev) {
 /* ---------- Start ---------- */
 loadLocal();
 render();
+try { var rf = JSON.parse(localStorage.getItem(FKEY)); if (rf && Date.now() - rf.t < 72e5 && rf.k === S.plan + "|" + S.week) goFocus(rf.id); } catch (e) {}
 try { var rs = JSON.parse(localStorage.getItem(RKEY)); if (rs && rs.e > Date.now()) { tEnd = rs.e; tLen = rs.n || 90; tLabel = rs.l || ""; runTimer(); } } catch (e) {}
 initRemote();
 </script>
