@@ -1473,12 +1473,13 @@ function viewEx(id, p, w) {
   h += '<div class="exhead"><h1>' + esc(e.name) + '</h1>' + (m ? '<div class="small muted">Gerät: ' + esc(m.name) + (setup ? ' · ' + esc(setup) : '') + '</div>' : '') + '</div>' + pics(id);
   var tip = PLANS[p].tips && PLANS[p].tips[id];
   if (tip) h += '<div class="tip">' + esc(tip) + '</div>';
+  var up = '';
   if (s.can && !started && !isDone) {
-    h += s.up ? '<div class="up"><span>Letztes Mal alles geschafft: heute ' + fmt(s.next) + ' statt ' + fmt(s.top) + ' kg</span><button data-act="keep" data-ex="' + id + '">Bei ' + fmt(s.top) + ' bleiben</button></div>'
+    up = s.up ? '<div class="up"><span>Letztes Mal alles geschafft: heute ' + fmt(s.next) + ' statt ' + fmt(s.top) + ' kg</span><button data-act="keep" data-ex="' + id + '">Bei ' + fmt(s.top) + ' bleiben</button></div>'
               : '<div class="up keep"><span>Du bleibst bei ' + fmt(s.top) + ' kg</span><button data-act="keep" data-ex="' + id + '">Doch ' + fmt(s.next) + ' kg</button></div>';
   }
   h += '<section class="work"><div class="stabs">' + workRows(p).map(function (i) { return setTab(id, i, p, w, e, sets, cur); }).join("") + '</div>';
-  if (cur !== undefined) h += setPanel(id, cur, p, w, e, sets, s);
+  if (cur !== undefined) h += setPanel(id, cur, p, w, e, sets, s, up);
   else {
     var nx = nextEx(p, w, id);
     h += '<div class="now fin"><div class="tt">' + ic("check") + 'Übung erledigt</div>' + (nx ? '<button class="btn fill go" data-act="go" data-ex="' + nx + '">Weiter: ' + esc(exOf(nx, p).name) + '</button>' : '<button class="btn fill go" data-act="sum">Training abschließen</button>') + '</div>';
@@ -1511,10 +1512,10 @@ function stepper(kind, id, i, label, val, ph) {
     '<input id="' + kind + '-' + id + '" type="text" autocomplete="off" enterkeyhint="' + (isKg ? "next" : "done") + '" inputmode="' + (isKg ? "decimal" : "numeric") + '" data-' + (isKg ? "kg" : "reps") + '="' + id + '" data-i="' + i + '" value="' + esc(fmt(val)) + '" placeholder="' + esc(ph == null ? "–" : fmt(ph)) + '">' +
     '<button data-act="' + kind + '" data-ex="' + id + '" data-i="' + i + '" data-d="1" aria-label="' + esc(label) + ' mehr">+</button></div></div>';
 }
-function setPanel(id, i, p, w, e, sets, s) {
+function setPanel(id, i, p, w, e, sets, s, up) {
   var st = sets[i], ok = isOk(id, p, w, i, sets), g = ok ? { kg: null, reps: null } : ghost(id, w, p, i);
   var note = i === 0 ? 'Leicht, etwa halbes Gewicht. Zählt nicht als Satz.' : s.last ? 'Ziel: ' + reps(e) + '. Letztes Mal: ' + setsText(s.last.sets) : g.kg == null && st.kg == null ? 'Nimm ein Gewicht, mit dem du ' + reps(e) + ' sauber schaffst.' : 'Ziel: ' + reps(e);
-  var h = '<div class="now"><div class="small">' + (i === 0 ? '<b>Aufwärmsatz.</b> ' : '') + esc(note) + '</div><div class="duo">' +
+  var h = '<div class="now">' + (up && i > 0 ? up : '<div class="small">' + (i === 0 ? '<b>Aufwärmsatz.</b> ' : '') + esc(note) + '</div>') + '<div class="duo">' +
     stepper("kg", id, i, "Gewicht in kg", st.kg, g.kg) + stepper("rp", id, i, e.per === "Meter" ? "Meter" : e.per ? "Wdh " + e.per : "Wiederholungen", st.reps, g.reps) + '</div>';
   if (askKg === id + i) h += '<div class="ask" role="alert">Trag dein Gewicht ein, dann schlägt die App es nächstes Mal vor.</div>';
   if (ok) h += '<div class="btns eq"><button class="btn" data-act="setundo" data-ex="' + id + '" data-i="' + i + '">Haken entfernen</button><button class="btn fill" data-act="selx">Übernehmen</button></div>';
