@@ -98,7 +98,7 @@ details.tip p { margin: 0; padding: 0 12px 12px; }
 .duo { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: 8px; }
 .field label, .duo label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 .duo label { text-align: center; }
-input[type="text"], input[type="search"], textarea { width: 100%; border: 2px solid var(--line); background: var(--bg); border-radius: 12px; padding: 0 12px; min-width: 0; height: 48px; }
+input[type="text"], input[type="search"], input[type="password"], textarea { width: 100%; border: 2px solid var(--line); background: var(--bg); border-radius: 12px; padding: 0 12px; min-width: 0; height: 48px; }
 textarea { padding: 12px; min-height: 88px; height: auto; resize: vertical; }
 input.big { text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 28px; }
 .kg { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; }
@@ -2030,12 +2030,77 @@ function goalAct(a, b) {
    Änderungen kommen als JSON-Block ```plan am Ende der Antwort. Sie werden geprüft und erst nach Antippen übernommen.
    Feste Pläne bleiben im Code unverändert, Änderungen daran liegen in S.tweaks[Tag]. */
 var CKEY = "kw24.chat", chat = null, chatOn = false, chatDraft = "", chatPaste = "", chatMsg = "", chatCopy = "", chatBusy = null, chatApi;
+/* Direkter Chat in der Handy-App: eigener API-Schlüssel des Nutzers. Er liegt getrennt von S nur auf diesem Gerät
+   (nicht in Sicherung, Cloud-Sync oder Chatverlauf) und geht ausschließlich an api.anthropic.com. */
+var AKEY = "kw24.apikey", AMOD = "kw24.apimodel", keyDraft = "", keyBusy = false, keyDel = false, API = "https://api.anthropic.com/v1/";
+var MODELS = { gut: ["claude-opus-5-5", "Gründlich", "Etwa 2 bis 3 Cent pro Antwort"], klein: ["claude-haiku-5-5", "Sparsam", "Weit unter 1 Cent pro Antwort"] };
+function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+function apiMod() { var m = lsGet(AMOD); return MODELS[m] ? m : "gut"; }
+function apiHead(key) { return { "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }; }
+async function apiErr(r) {
+  var m = ""; try { m = ((await r.json()).error || {}).message || ""; } catch (e) {}
+  return { code: r.status === 401 || r.status === 403 ? "bad_key" : /credit balance|billing/i.test(m) || r.status === 402 ? "no_credit" : r.status === 429 ? "api_rate" : r.status === 529 || r.status >= 500 ? "busy" : "api" };
+}
+/* Gleiche Form wie claude.use("sample"): (Nachrichten, {onText, signal}) -> {text, truncated} */
+async function directApi(msgs, o) {
+  var mod = apiMod(), head = apiHead(lsGet(AKEY)), r;
+  head["content-type"] = "application/json";
+  var body = { model: MODELS[mod][0], max_tokens: 8000, stream: true, output_config: { effort: "low" }, cache_control: { type: "ephemeral" }, system: msgs[0].content, messages: msgs.slice(2) };
+  if (mod === "gut") { head["anthropic-beta"] = "server-side-fallback-2026-07-01"; body.fallbacks = "default"; }
+  try { r = await fetch(API + "messages", { method: "POST", headers: head, body: JSON.stringify(body), signal: o.signal }); } catch (e) { throw { code: "offline" }; }
+  if (!r.ok) throw await apiErr(r);
+  var rd = r.body.getReader(), dec = new TextDecoder(), buf = "", text = "", stop = null, end = false;
+  function line(l) {
+    if (l.indexOf("data:") !== 0) return;
+    var d; try { d = JSON.parse(l.slice(5)); } catch (e) { return; }
+    if (d.type === "content_block_delta" && d.delta && d.delta.type === "text_delta") { text += d.delta.text; o.onText({ text: text }); }
+    else if (d.type === "message_delta" && d.delta) stop = d.delta.stop_reason;
+    else if (d.type === "message_stop") end = true;
+    else if (d.type === "error") throw { code: "busy" };
+  }
+  while (true) {
+    var c; try { c = await rd.read(); } catch (e) { throw { code: "offline" }; }
+    if (c.done) break;
+    buf += dec.decode(c.value, { stream: true });
+    var ls = buf.split("\n"); buf = ls.pop(); ls.forEach(line);
+  }
+  if (buf) line(buf);
+  if (stop === "refusal") throw { code: "refusal" };
+  if (!end) throw { code: "offline" };
+  if (!text.trim()) throw { code: "busy" };
+  return { text: text, truncated: stop === "max_tokens" };
+}
+var CERR = { rate_limited: "Dein Claude-Limit ist gerade erreicht. Versuch es später noch einmal.", api_rate: "Gerade zu viele Anfragen. Warte eine Minute und versuch es noch einmal.", bad_key: "Der API-Schlüssel wird nicht angenommen. Entferne ihn unten unter „Modell und Schlüssel“ und trag ihn neu ein.", no_credit: "Auf deinem API-Konto ist kein Guthaben mehr. Lade es in der Claude Console auf.", offline: "Keine Verbindung zu Claude. Prüfe dein Internet und versuch es noch einmal.", busy: "Claude ist gerade überlastet. Versuch es gleich noch einmal.", refusal: "Darauf kann Claude nicht antworten. Formuliere die Frage anders." };
+async function keySave() {
+  var k = keyDraft.trim(); if (keyBusy) return;
+  if (!/^sk-ant-/.test(k) || /\s/.test(k) || k.indexOf("sk-ant-admin") === 0) { chatMsg = k.indexOf("sk-ant-admin") === 0 ? "Das ist ein Admin-Schlüssel. Bitte nimm einen normalen API-Schlüssel." : "Das sieht nicht nach einem API-Schlüssel aus. Er beginnt mit sk-ant-."; render(); return; }
+  keyBusy = true; chatMsg = ""; render();
+  try {
+    var r; try { r = await fetch(API + "models?limit=1", { headers: apiHead(k) }); } catch (e) { throw { code: "offline" }; }
+    if (!r.ok) throw await apiErr(r);
+    try { localStorage.setItem(AKEY, k); } catch (e) { throw { code: "store" }; }
+    keyDraft = ""; chatApi = directApi; chatMsg = "Schlüssel gespeichert. Claude antwortet jetzt direkt.";
+  } catch (e) { chatMsg = e.code === "bad_key" ? "Anthropic nimmt diesen Schlüssel nicht an. Prüfe, ob du ihn ganz kopiert hast." : e.code === "store" ? "Der Schlüssel konnte nicht gespeichert werden." : CERR[e.code] || "Das hat nicht geklappt. Versuch es noch einmal."; }
+  keyBusy = false; if (chatOn && tab === "plans") render();
+}
+function keyCard() {
+  return '<section class="card backup"><h2>Direkt in der App antworten lassen</h2><div class="small muted">Dafür brauchst du einen eigenen API-Schlüssel von Anthropic. Er kostet pro Antwort etwas und läuft getrennt von deinem Claude-Abo.</div>' +
+    '<a class="btn alink" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Schlüssel erstellen</a>' +
+    '<label for="keybox"><b>API-Schlüssel</b></label><input type="password" id="keybox" class="keyin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…" value="' + esc(keyDraft) + '">' +
+    '<button class="btn fill" data-act="chatkey"' + (keyBusy ? ' disabled' : '') + '>' + (keyBusy ? 'Wird geprüft …' : 'Prüfen und speichern') + '</button>' +
+    '<div class="small muted">Der Schlüssel bleibt auf diesem Gerät und geht nur an Anthropic. Setz in der Console am besten ein kleines Ausgabenlimit.</div></section>';
+}
+function keyOpts() {
+  return '<details class="mach" data-od="apikey"' + (openSet.apikey ? " open" : "") + '><summary><b>Modell und Schlüssel</b>' + CHEV + '</summary><div class="inner others"><div class="opts">' + Object.keys(MODELS).map(function (k) {
+    return '<button class="opt" data-act="chatmod" data-v="' + k + '" aria-pressed="' + (k === apiMod()) + '"><b>' + MODELS[k][1] + '</b><small>' + MODELS[k][2] + '</small></button>';
+  }).join("") + '</div><div class="btns"><button class="del' + (keyDel ? ' sure' : '') + '" data-act="chatkeydel">' + (keyDel ? 'Wirklich entfernen?' : 'Schlüssel entfernen') + '</button></div></div></details>';
+}
 function chatLoad() { if (chat) return; try { chat = JSON.parse(localStorage.getItem(CKEY)) || []; } catch (e) { chat = []; } if (!Array.isArray(chat)) chat = []; }
 function chatSave() { chat = chat.slice(-30); try { localStorage.setItem(CKEY, JSON.stringify(chat)); } catch (e) {} }
 async function chatInit() {
   if (chatApi !== undefined) return;
   chatApi = null;
-  try { if (window.claude && claude.use) { chatApi = "wait"; chatApi = (await claude.use("sample")) || null; } } catch (e) { chatApi = null; }
+  try { if (window.claude && claude.use) { chatApi = "wait"; chatApi = (await claude.use("sample")) || null; } else if (lsGet(AKEY)) chatApi = directApi; } catch (e) { chatApi = null; }
   if (chatOn && tab === "plans") render();
 }
 function planKey() { return S.prog + "|" + S.level + "|" + Object.keys(PLANS)[0]; }
@@ -2158,7 +2223,7 @@ async function chatSend(q) {
     var c = e && e.code;
     chatDraft = chatDraft || q; chat.pop(); chatSave();
     if (c === "not_granted") { chatApi = null; chatMsg = "Claude darf hier nicht direkt antworten. Du kannst die Frage stattdessen kopieren."; }
-    else chatMsg = c === "rate_limited" ? "Dein Claude-Limit ist gerade erreicht. Versuch es später noch einmal." : "Das hat nicht geklappt. Versuch es noch einmal.";
+    else chatMsg = CERR[c] || "Das hat nicht geklappt. Versuch es noch einmal.";
   }
   chatBusy = null; if (chatOn && tab === "plans") { render(); chatScroll(); }
 }
@@ -2176,12 +2241,12 @@ function viewChat() {
   }).join("") + (chatBusy ? '<div class="cb" id="cstream">' + esc(chatBusy.t || "Claude denkt nach …") + '</div>' : '') + '</div>';
   if (chatMsg) h += '<div class="tip" role="status">' + esc(chatMsg) + '</div>';
   var box = '<label class="sr" for="chatbox">Deine Frage</label><textarea id="chatbox" rows="2" placeholder="Deine Frage zum Plan">' + esc(chatDraft) + '</textarea>';
-  if (direct) h += '<div class="chatin">' + box + (chatBusy ? '<button class="btn" data-act="chatstop">Stopp</button>' : '<button class="btn fill" data-act="chatsend">Senden</button>') + '</div><p class="small muted">Claude sieht deinen Plan, deine Antworten und die letzten Gewichte. KI kann sich irren.</p>';
-  else h += '<section class="card backup"><b>1. Frage kopieren</b>' + box + '<button class="btn fill" data-act="chatcopy">Frage mit Plan kopieren</button>' +
+  if (direct) h += '<div class="chatin">' + box + (chatBusy ? '<button class="btn" data-act="chatstop">Stopp</button>' : '<button class="btn fill" data-act="chatsend">Senden</button>') + '</div><p class="small muted">Claude sieht deinen Plan, deine Antworten und die letzten Gewichte. KI kann sich irren.</p>' + (chatApi === directApi ? keyOpts() : '');
+  else h += (window.claude ? '' : keyCard()) + (window.claude ? '' : '<h2>Oder ohne Schlüssel</h2>') + '<section class="card backup"><b>1. Frage kopieren</b>' + box + '<button class="btn fill" data-act="chatcopy">Frage mit Plan kopieren</button>' +
     (chatCopy ? '<label class="sr" for="chatout">Text zum Kopieren</label><textarea id="chatout" readonly>' + esc(chatCopy) + '</textarea>' : '') +
     '<b>2. In Claude einfügen</b><a class="btn alink" href="https://claude.ai/new" target="_blank" rel="noopener">Claude öffnen</a>' +
     '<b>3. Antwort hier einfügen</b><label class="sr" for="chatpaste">Antwort von Claude</label><textarea id="chatpaste" placeholder="Ganze Antwort von Claude">' + esc(chatPaste) + '</textarea><button class="btn" data-act="chatin">Antwort einfügen</button>' +
-    '<p class="small muted">In der Handy-App kann Claude nicht direkt antworten. Der kopierte Text enthält deinen Plan und die letzten Gewichte. KI kann sich irren.</p></section>';
+    '<p class="small muted">Der kopierte Text enthält deinen Plan und die letzten Gewichte. KI kann sich irren.</p></section>';
   return h;
 }
 function chatAct(a, b) {
@@ -2191,6 +2256,9 @@ function chatAct(a, b) {
   else if (a === "chatstop") { if (chatBusy) { chatBusy.ctl.abort(); chatDraft = chat.pop().t; chatBusy = null; chatSave(); render(); } }
   else if (a === "chatq") { if (typeof chatApi === "function") chatSend(b.dataset.v); else { chatDraft = b.dataset.v; render(); var bx = document.getElementById("chatbox"); if (bx) bx.scrollIntoView({ block: "center" }); } }
   else if (a === "chatsend") chatSend(chatDraft);
+  else if (a === "chatkey") keySave();
+  else if (a === "chatmod") { try { localStorage.setItem(AMOD, b.dataset.v); } catch (e) {} var my = scrollY; render(); scrollTo(0, my); }
+  else if (a === "chatkeydel") { if (keyDel) { if (chatBusy) { chatBusy.ctl.abort(); chatBusy = null; } try { localStorage.removeItem(AKEY); } catch (e) {} chatApi = null; keyDel = false; chatMsg = "Schlüssel entfernt."; } else keyDel = true; var ky = scrollY; render(); scrollTo(0, ky); }
   else if (a === "chatok") chatApply(chat[+b.dataset.i]);
   else if (a === "chatundo") chatUndo(chat[+b.dataset.i]);
   else if (a === "chatcopy") {
@@ -2471,6 +2539,7 @@ document.addEventListener("input", function (ev) {
   else if (t.dataset.cf) CF[t.dataset.cf] = t.value;
   else if (t.id === "planbox") planText = t.value;
   else if (t.id === "chatbox") chatDraft = t.value;
+  else if (t.id === "keybox") keyDraft = t.value;
   else if (t.id === "chatpaste") chatPaste = t.value;
   else if (t.dataset.bsub) bld.sub = t.value;
   else if (t.dataset.bhint) bld.hint = t.value;
