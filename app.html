@@ -1022,6 +1022,7 @@ function persist() {
   pushRemote();
   paintStatus();
   nplan();
+  wput();
 }
 
 /* Cloud-Sync über die private db des Nutzers, falls verfügbar */
@@ -2367,7 +2368,7 @@ function spark(vals, weeks, labs) {
     '<text x="0" y="88">' + labs[0] + '</text><text x="' + W + '" y="88" text-anchor="end">' + labs[1] + '</text></svg>';
 }
 var impAsk = false, opt = false, optAsk = "", optMsg = "", undo = null;
-var APPV = "v44"; /* bei jeder Veröffentlichung wie pages/version.txt setzen */
+var APPV = "v45"; /* bei jeder Veröffentlichung wie pages/version.txt setzen */
 /* ---------- Erfolge ---------- */
 /* Alles wird aus den Einträgen berechnet, nur erreichte Abzeichen stehen in S.ach, damit sie beim Planwechsel nicht verloren gehen. */
 function weekIdx(t) { var d = new Date(t); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7); }
@@ -2532,6 +2533,35 @@ function noteOpts() {
     sw("nserie", "Serie in Gefahr", "Donnerstags, wenn sie sonst endet", o.nserie) +
     '<div class="optx"><button class="btn" data-act="opttest">Testmeldung in 5 Sekunden</button><div class="small muted">Schalte danach den Bildschirm aus. Ton und Vibration der Meldungen stellst du in Android ein.</div></div>';
 }
+/* ---------- Widget auf dem Startbildschirm (Android-App ab Version 1.3) ---------- */
+var wT = 0, wSig = "";
+/* Beginn der Kalenderwoche (Montag), n Wochen ab heute */
+function monday(n) { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7 + n * 7).getTime(); }
+function wdata() {
+  var ks = Object.keys(PLANS), g = gameStats(), p = S.plan, w = S.week;
+  if (!ks.length || !PLANS[p]) return { label: "Kraftwerk24", title: "Noch kein Plan", sub: "Tippen und Plan erstellen", goal: 0, count: 0, weekEnd: 0, streak: 0, streakEnd: 0 };
+  if (dayDone(p, w)) { var x = nextDay(p, w); p = x.p; w = x.w; }
+  var n = exIds(p, w).length, c = countDone(p, w), run = c > 0 || (w === S.week && begun(p, w));
+  return { label: run ? "Angefangenes Training" : "Nächstes Training", title: PLANS[p].title, sub: run ? c + " von " + n + " Übungen fertig" : "Woche " + w + ", " + n + (n === 1 ? " Übung" : " Übungen"),
+    goal: Math.min(7, ks.length), count: g.now, weekEnd: monday(1), streak: S.opt.game ? g.streak : 0, streakEnd: g.streak ? monday(g.lastGood + 3 - weekIdx(Date.now())) : 0 };
+}
+/* Kurz gebündelt, damit schnelles Tippen das Widget nicht bei jedem Schritt neu zeichnet */
+function wput() {
+  if (!plug("KwWidget")) return;
+  clearTimeout(wT); wT = setTimeout(wsend, 400);
+}
+function wsend() {
+  var P = plug("KwWidget"); clearTimeout(wT); if (!P) return;
+  try { var d = wdata(), sig = JSON.stringify(d); if (sig === wSig) return; wSig = sig; P.set(d).catch(function () { wSig = ""; }); } catch (e) {}
+}
+document.addEventListener("visibilitychange", wsend);
+setTimeout(wsend, 1500);
+var wMsg = "";
+function widOpts() {
+  var app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  if (!plug("KwWidget")) return app ? '<h2>Widget</h2><div class="card list"><div class="optx small muted">Das Widget für den Startbildschirm gibt es ab Version 1.3 der Android-App. Installiere dafür einmal die neue APK über die alte.</div></div>' : '';
+  return '<h2>Widget</h2><div class="card list"><div class="optx"><div class="small muted">Zeigt auf dem Startbildschirm dein nächstes Training, deine Woche und deine Serie.</div><button class="btn" data-act="wpin">Widget hinzufügen</button><div class="small muted" role="status">' + (wMsg || 'Oder halte eine freie Stelle auf dem Startbildschirm gedrückt und wähle Widgets.') + '</div></div></div>';
+}
 /* ---------- Optionen ---------- */
 function sw(k, name, sub, on) { return '<button class="item sw" role="switch" aria-checked="' + !!on + '" data-act="optsw" data-k="' + k + '"><span class="tx"><span class="exname">' + name + '</span>' + (sub ? '<span class="exline">' + sub + '</span>' : '') + '</span><i aria-hidden="true"></i></button>'; }
 var RESETS = {
@@ -2550,7 +2580,7 @@ function viewOpt() {
     sw("vib", "Vibrieren am Ende", "", o.vib) + sw("snd", "Ton am Ende", "", o.snd) +
     sw("wake", "Bildschirm bleibt an", "Solange eine Pause läuft", o.wake) + '</div>' +
     '<h2>Benachrichtigungen</h2><div class="card list">' + noteOpts() + '</div>' +
-    '<h2>Anzeige</h2><div class="card list">' + sw("motion", "Bewegte Bilder", "Übungen als Bewegung zeigen", !still()) + sw("big", "Größere Darstellung", "Schrift und Knöpfe etwas größer", o.big) + sw("game", "Erfolge", "Stempelkarte, Serie und Abzeichen zeigen", o.game) + '</div>' +
+    widOpts() + '<h2>Anzeige</h2><div class="card list">' + sw("motion", "Bewegte Bilder", "Übungen als Bewegung zeigen", !still()) + sw("big", "Größere Darstellung", "Schrift und Knöpfe etwas größer", o.big) + sw("game", "Erfolge", "Stempelkarte, Serie und Abzeichen zeigen", o.game) + '</div>' +
     '<h2>Daten sichern</h2><div class="card list"><div class="optx"><div class="small muted">Deine Daten liegen auf diesem Gerät und, wenn du angemeldet bist, in deinem Konto.</div></div>' + bakOpts() +
     '<div class="optx"><button class="btn" data-act="copy">Daten als Text kopieren</button></div><details class="mach" data-od="imp"' + (openSet.imp ? " open" : "") + '><summary class="optsum"><b>Daten wiederherstellen</b>' + CHEV + '</summary><div class="optx"><label class="btn filebtn" for="bakin">Sicherungsdatei wählen</label><input class="sr" type="file" id="bakin"><div class="small muted">Oder füge den kopierten Text ein:</div><label class="sr" for="importbox">Gesicherter Text</label><textarea id="importbox" placeholder="Gesicherten Text hier einfügen"></textarea>' +
     '<button class="del" id="impbtn" data-act="import">Daten wiederherstellen</button></div></details><div class="msg optmsg" id="msg" role="status"></div></div>' +
@@ -2946,6 +2976,14 @@ document.addEventListener("click", function (ev) {
   }
   else if (a === "copy") copyData();
   else if (a === "bakshare") bakShare();
+  else if (a === "wpin") {
+    wSig = ""; wsend();
+    plug("KwWidget").pin().then(function (r) { return r && r.ok; }, function () { return false; }).then(function (ok) {
+      if (ok) return;
+      wMsg = "Dein Handy erlaubt das nicht direkt. Halte eine freie Stelle auf dem Startbildschirm gedrückt, wähle Widgets und dann Kraftwerk24 Trainer.";
+      if (opt) { var wy = scrollY; render(); window.scrollTo(0, wy); }
+    });
+  }
   else if (a === "import") importData();
 });
 document.addEventListener("input", function (ev) {
