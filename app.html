@@ -82,6 +82,25 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .optx .del.sure { color: var(--on-danger); }
 .optx ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 @media (max-width: 400px) { .pp.fin svg.ic { position: absolute; top: 3px; right: 0; width: 11px; height: 11px; } }
+.stc { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--edge); }
+.stc > span { aspect-ratio: 1.15; display: grid; place-items: center; border: 0 solid var(--line); border-width: 0 1px 1px 0; color: var(--edge); font-size: 14px; }
+.stc > span:nth-child(5n) { border-right: 0; } .stc > span:nth-child(n+6) { border-bottom: 0; }
+.stp { width: 76%; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid var(--ok); border-radius: 50%; color: var(--ok); font-style: normal; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
+.stc.row { grid-template-columns: repeat(10, 1fr); }
+.stc.row > span { aspect-ratio: 1; border-bottom: 0; border-right-width: 1px; font-size: 12px; } .stc.row > span:last-child { border-right: 0; }
+.stc.row .stp svg { width: 12px; height: 12px; stroke-width: 3.5; }
+@media (max-width: 345px) { .stc:not(.row) .stp { font-size: 10px; } }
+.stp.new { animation: stamp .35s cubic-bezier(.2, .9, .3, 1.2) .25s both; }
+@keyframes stamp { from { transform: scale(2.2); opacity: 0; } }
+.sthead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.sthead b { font-weight: 600; } .sthead .small { white-space: nowrap; }
+.card + .stats, .stats + .backup { margin-top: -13px; }
+.pbar { height: 6px; background: var(--line); } .pbar i { display: block; height: 100%; background: var(--ink); }
+.ab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.ab b { display: block; font-weight: 600; } .ab small { color: var(--muted); font-size: 14px; }
+.ab > span:last-child { flex: none; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; } .ab svg { color: var(--ok); stroke-width: 3; }
+.ab.off b { font-weight: 400; }
+.sh .ab { padding-inline: 0; }
 body.big .wrap { zoom: 1.12; }
 body.big .cta { bottom: calc((var(--nav) + var(--rest) + env(safe-area-inset-bottom, 0px)) / 1.12); }
 .seg { display: flex; gap: 4px; }
@@ -929,7 +948,7 @@ var tab = "train";
 var openSet = {};
 var statusText = "lokal gespeichert";
 
-function fresh() { return { cardio: [], cstart: 0, rest: 90, week: 1, plan: "A", prog: "", custom: null, auto: null, logs: {}, done: {}, mob: {}, notes: {}, setup: {}, fin: {}, keep: {}, opt: { auto: 1, snd: 0, vib: 1, wake: 1, big: 0 }, ts: 0 }; }
+function fresh() { return { cardio: [], cstart: 0, rest: 90, week: 1, plan: "A", prog: "", custom: null, auto: null, logs: {}, done: {}, mob: {}, notes: {}, setup: {}, fin: {}, keep: {}, opt: { auto: 1, snd: 0, vib: 1, wake: 1, big: 0, game: 1 }, ach: {}, ts: 0 }; }
 function norm(o) {
   var f = fresh();
   if (!o || typeof o !== "object") return f;
@@ -1527,7 +1546,7 @@ function viewTrain() {
   h += '<div class="tk" style="--cw:' + (rows.length > 4 ? 26 : 32) + 'px"><div class="tr th0" aria-hidden="true"><span>' + (ready ? 'Alle Übungen erledigt' : done ? done + ' von ' + total + ' erledigt' : 'Wiederholungen je Satz') + '</span><span class="cs">' + rows.map(function (i) { return '<span>' + i + '</span>'; }).join("") + '</span></div>' +
     '<button class="tr' + (fresh0 ? ' now1' : '') + '" data-act="go" data-ex="mob"><span><span class="nm">Aufwärmen</span>' + (fresh0 ? '<small>5 Bewegungen</small>' : '') + '</span>' + (mobOn ? '<span class="cs"><span>' + ic("check") + '<span class="sr">erledigt</span></span></span>' : '<span class="day">5 Min</span>') + '</button>' +
     ids.map(function (id) { return exItem(id, p, w, id === next); }).join("") + '</div>';
-  h += cardioGoals();
+  h += cardioGoals() + gameLine();
   var note = S.notes[p + "|" + w] || "", old = S.notes[p + "|" + (w - 1)] || "", noteOpen = openSet.note !== undefined ? openSet.note : !!note;
   h += '<details class="card" data-od="note"' + (noteOpen ? " open" : "") + '><summary class="head"><div><div class="exname">Notizen</div><div class="exline">' + (old ? 'Letzte Woche: ' + esc(old) : 'Schmerzen, Besonderheiten') + '</div></div>' + CHEV + '</summary>' +
     '<div class="inner"><label class="sr" for="note">Notizen, Schmerzen, Besonderheiten</label><textarea id="note" data-note="' + p + '|' + w + '" placeholder="z. B. Schulter links zwickt bei Seitheben">' + esc(note) + '</textarea></div></details>';
@@ -1682,9 +1701,9 @@ function daySum(p, w) {
 }
 function sumHtml() {
   var p = S.plan, w = S.week, total = PLANS[p].ex.length, done = countDone(p, w), o = daySum(p, w), n = nextDay(p, w), all = done === total;
-  var h = '<div class="sh">' + (all ? '<div class="badge">' + ic("check") + '</div>' : '') + '<div class="sumt"><h1>' + esc(PLANS[p].title) + (all ? ' geschafft' : ' beenden?') + '</h1><div class="muted">Woche ' + w + ' · ' + done + ' von ' + total + ' Übungen</div></div>' +
+  var h = '<div class="sh">' + (all && !S.opt.game ? '<div class="badge">' + ic("check") + '</div>' : '') + '<div class="sumt"><h1>' + esc(PLANS[p].title) + (all ? ' geschafft' : ' beenden?') + '</h1><div class="muted">Woche ' + w + ' · ' + done + ' von ' + total + ' Übungen</div></div>' + sumGame(p + '|' + w, done, total) +
     '<div class="stats"><div class="stat"><b>' + o.sets + '</b>Sätze</div><div class="stat"><b>' + (o.min == null ? '–' : o.min) + '</b>Minuten</div><div class="stat"><b>' + o.best + '</b>' + (o.best === 1 ? 'Bestwert' : 'Bestwerte') + '</div></div>';
-  if (o.gains.length) h += '<div><h3>Mehr Gewicht als letztes Mal</h3>' + o.gains.map(function (g) { return '<div class="gain"><span>' + esc(g[0]) + '</span><b>' + esc(g[1]) + '</b></div>'; }).join("") + '</div>';
+  if (o.gains.length) h += '<div><h3>Mehr Gewicht als letztes Mal</h3>' + o.gains.slice(0, o.gains.length > 4 ? 3 : 4).map(function (g) { return '<div class="gain"><span>' + esc(g[0]) + '</span><b>' + esc(g[1]) + '</b></div>'; }).join("") + (o.gains.length > 4 ? '<div class="gain muted"><span>und ' + (o.gains.length - 3) + ' weitere</span></div>' : '') + '</div>';
   return h + '<div class="sumt small muted">Als Nächstes: ' + esc(PLANS[n.p].title) + ', Woche ' + n.w + '</div><div><button class="btn fill go" data-act="finish">Training abschließen</button><button class="link" style="width:100%" data-act="sheetx">' + (all ? 'Noch etwas ändern' : 'Weiter trainieren') + '</button></div></div>';
 }
 
@@ -2213,12 +2232,107 @@ function spark(vals, weeks) {
     '<text x="0" y="88">Woche ' + weeks[0] + '</text><text x="' + W + '" y="88" text-anchor="end">Woche ' + weeks[n - 1] + '</text></svg>';
 }
 var impAsk = false, opt = false, optAsk = "", optMsg = "", undo = null;
-var APPV = "v41"; /* bei jeder Veröffentlichung wie pages/version.txt setzen */
+var APPV = "v42"; /* bei jeder Veröffentlichung wie pages/version.txt setzen */
+/* ---------- Erfolge ---------- */
+/* Alles wird aus den Einträgen berechnet, nur erreichte Abzeichen stehen in S.ach, damit sie beim Planwechsel nicht verloren gehen. */
+function weekIdx(t) { var d = new Date(t); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7); }
+/* q.skip: Training "Plan|Woche" weglassen, q.add: als abgeschlossen zählen (für das Abschlussfenster) */
+function gameStats(q) {
+  q = q || {};
+  var cnt = {}, tm = {}, kg = 0, rec = 0, exs = 0, tr = [], wk = {}, now = weekIdx(Date.now());
+  Object.keys(S.done).forEach(function (k) { var a = k.split("|"), d = a[0] + "|" + a[1]; if (d !== q.skip) cnt[d] = (cnt[d] || 0) + 1; });
+  Object.keys(S.logs).forEach(function (id) {
+    var max = 0, any = false;
+    entries(id).forEach(function (e) {
+      var d = e.p + "|" + e.w, ok = S.done[doneKey(e.p, e.w, id)], top = 0; if (d === q.skip) return;
+      e.sets.forEach(function (x, i) {
+        if (!i || !(x.ok || ok)) return;
+        any = true; if (x.kg && x.reps) kg += x.kg * x.reps;
+        if (x.kg > top) top = x.kg;
+        if (x.ok > 1) tm[d] = Math.max(tm[d] || 0, x.ok);
+      });
+      if (!tm[d] && e.t) tm[d] = e.t;
+      if (max && top > max) rec++;
+      max = Math.max(max, top);
+    });
+    if (any) exs++;
+  });
+  /* Ein Training zählt ab 3 erledigten Übungen (oder allen), sobald es abgeschlossen oder ein späteres begonnen ist */
+  Object.keys(cnt).forEach(function (d) {
+    var p = d.split("|")[0], full = cnt[d] >= 3 || (PLANS[p] && cnt[d] >= PLANS[p].ex.length);
+    if (full && (S.fin[d] || d === q.add || d !== S.plan + "|" + S.week)) tr.push({ k: d, t: tm[d] || S.fin[d] || (d === q.add ? Date.now() : 0) });
+  });
+  tr.sort(function (a, b) { return a.t - b.t; });
+  tr.forEach(function (x) { if (x.t) { var i = weekIdx(x.t); wk[i] = (wk[i] || 0) + 1; } });
+  var cm = 0; S.cardio.forEach(function (e) { cm += e.min; if (e.min >= 10) { var i = weekIdx(e.t); wk[i] = (wk[i] || 0) + 1; } });
+  /* Serie: Wochen mit mindestens 2 Einheiten. Eine Woche Pause bricht sie nicht, zwei schon. Die laufende Woche kann nur dazukommen. */
+  var good = Object.keys(wk).map(Number).filter(function (i) { return wk[i] >= 2 && i <= now; }).sort(function (a, b) { return a - b; }), run = 0, best = 0;
+  good.forEach(function (i, n) { run = n && i - good[n - 1] <= 2 ? run + 1 : 1; best = Math.max(best, run); });
+  var cur = good.length && now - good[good.length - 1] <= 2 ? run : 0;
+  var ks = Object.keys(PLANS), has = {}, fw = 0; tr.forEach(function (x) { has[x.k] = 1; });
+  if (ks.length > 1) for (var w = 1; w <= MAXW; w++) if (ks.every(function (p) { return has[p + "|" + w]; })) fw++;
+  return { tr: tr, n: tr.length, kg: kg, rec: rec, exs: exs, streak: cur, best: best, now: wk[now] || 0, cardio: S.cardio.length, cm: Math.round(cm), mob: Object.keys(S.mob).filter(function (k) { return k !== q.skip; }).length, fw: fw };
+}
+/* [Kennung, Name, Bedingung, Wert aus gameStats, Ziel, Einheit] */
+var ACH = [
+  ["t1", "Erstes Training", "1 Training geschafft", "n", 1], ["t10", "Dranbleiber", "10 Trainings geschafft", "n", 10], ["t25", "Stammgast", "25 Trainings geschafft", "n", 25], ["t50", "Halbes Hundert", "50 Trainings geschafft", "n", 50], ["t100", "Hundert voll", "100 Trainings geschafft", "n", 100],
+  ["fw", "Volle Woche", "Alle Trainings einer Planwoche geschafft", "fw", 1],
+  ["s4", "Vier Wochen dabei", "Serie von 4 Wochen", "best", 4], ["s12", "Zwölf Wochen dabei", "Serie von 12 Wochen", "best", 12], ["s26", "Halbes Jahr dabei", "Serie von 26 Wochen", "best", 26],
+  ["r1", "Erster Bestwert", "Bei einer Übung mehr Gewicht als je zuvor", "rec", 1], ["r10", "Zehn Bestwerte", "10-mal mehr Gewicht als je zuvor", "rec", 10], ["r50", "Fünfzig Bestwerte", "50-mal mehr Gewicht als je zuvor", "rec", 50],
+  ["k10", "Zehn Tonnen", "Insgesamt 10 t bewegt", "kg", 1e4], ["k100", "Hundert Tonnen", "Insgesamt 100 t bewegt", "kg", 1e5], ["k1000", "Tausend Tonnen", "Insgesamt 1.000 t bewegt", "kg", 1e6],
+  ["m10", "Gut aufgewärmt", "10-mal aufgewärmt", "mob", 10],
+  ["e15", "Vielseitig", "15 verschiedene Übungen gemacht", "exs", 15], ["e30", "Kennt das Studio", "30 verschiedene Übungen gemacht", "exs", 30],
+  ["c1", "Warmgelaufen", "1 Cardio-Einheit gespeichert", "cardio", 1], ["c300", "Fünf Stunden Ausdauer", "300 Minuten Cardio", "cm", 300], ["c1000", "Tausend Minuten", "1.000 Minuten Cardio", "cm", 1000]
+];
+function reached(g) { return ACH.filter(function (a) { return g[a[3]] >= a[4]; }); }
+/* Neu erreichte Abzeichen merken und zurückgeben */
+function award(g) { var neu = reached(g).filter(function (a) { return !S.ach[a[0]]; }); neu.forEach(function (a) { S.ach[a[0]] = Date.now(); }); if (neu.length) touch(); return neu; }
+function tons(kg) { return kg < 1000 ? Math.round(kg) + " kg" : kg < 1e5 ? fmt(Math.round(kg / 100) / 10) + " t" : Math.round(kg / 1000).toLocaleString("de-DE") + " t"; }
+var HEAVY = [[1, "Kleinwagen"], [6, "Elefant"], [12, "Linienbus"], [40, "Sattelzug"], [85, "Lokomotive"], [150, "Blauwal"], [400, "Jumbojet"], [2000, "Güterzug"], [10000, "Eiffelturm"]];
+/* Stempelkarte: 10 Felder je Karte. row: schmale Zeile im Abschlussfenster */
+function stampCard(tr, row, fresh1) {
+  var n = tr.length, c = n ? Math.floor((n - 1) / 10) : 0, L = tr.slice(c * 10, c * 10 + 10), h = "";
+  for (var i = 0; i < 10; i++) {
+    var x = L[i], d = x && x.t ? new Date(x.t) : null;
+    h += '<span>' + (x ? '<i class="stp' + (fresh1 && i === L.length - 1 ? ' new' : '') + '" style="rotate:' + ((i * 7 + c * 3) % 5 * 5 - 10) + 'deg">' + (row || !d ? ic("check") : d.getDate() + '.' + (d.getMonth() + 1) + '.') + '</i>' : i + 1) + '</span>';
+  }
+  return '<div class="sthead"><b>Stempelkarte ' + (c + 1) + '</b><span class="small muted">' + L.length + ' von 10</span></div><div class="stc' + (row ? ' row' : '') + '" role="img" aria-label="' + L.length + ' von 10 Stempeln">' + h + '</div>';
+}
+function weeksText(n) { return n + (n === 1 ? " Woche" : " Wochen"); }
+function viewGame() {
+  var g = gameStats(); award(g);
+  var got = ACH.filter(function (a) { return S.ach[a[0]]; }), open = ACH.filter(function (a) { return !S.ach[a[0]]; });
+  var nx = open.slice().sort(function (a, b) { return g[b[3]] / b[4] - g[a[3]] / a[4]; })[0], t = g.kg / 1000, up = HEAVY.filter(function (x) { return x[0] > t; })[0], dn = HEAVY.filter(function (x) { return x[0] <= t; }).pop();
+  function val(a) { var v = Math.min(g[a[3]], a[4]); return a[3] === "kg" ? tons(v) : v + " von " + a[4].toLocaleString("de-DE"); }
+  return '<section class="card backup">' + stampCard(g.tr) + '<div class="small muted">' + (g.n ? g.n + (g.n === 1 ? ' Training' : ' Trainings') + ' insgesamt.' : 'Für jedes Training mit mindestens 3 Übungen bekommst du einen Stempel.') + '</div></section>' +
+    '<div class="stats"><div class="stat"><b>' + g.streak + '</b>' + (g.streak === 1 ? 'Woche' : 'Wochen') + ' Serie</div><div class="stat"><b>' + tons(g.kg) + '</b>bewegt</div><div class="stat"><b>' + g.rec + '</b>' + (g.rec === 1 ? 'Bestwert' : 'Bestwerte') + '</div></div>' +
+    '<section class="card backup"><div><b>Diese Woche ' + Math.min(g.now, 2) + ' von 2 Einheiten</b><div class="small muted">' + (g.now >= 2 ? 'Die Woche zählt für deine Serie.' : 'Mit 2 Einheiten zählt die Woche für deine Serie.') + '</div></div>' +
+    (up ? '<div><div class="sthead"><span>' + (dn ? 'Schon mehr als: <b>' + dn[1] + '</b>' : 'Bewegtes Gewicht') + '</span><span class="small muted">' + up[1] + ' ' + up[0].toLocaleString("de-DE") + ' t</span></div><div class="pbar" style="margin-top:8px"><i style="width:' + Math.max(t ? 1 : 0, Math.round((t - (dn ? dn[0] : 0)) / (up[0] - (dn ? dn[0] : 0)) * 100)) + '%"></i></div></div>' : '') + '</section>' +
+    '<details class="card" data-od="ach"' + (openSet.ach ? " open" : "") + '><summary class="head"><div><div class="exname">Abzeichen: ' + got.length + ' von ' + ACH.length + '</div><div class="exline">' + (nx ? 'Als Nächstes: ' + nx[1] + ' (' + val(nx) + ')' : 'Alle geschafft') + '</div></div>' + CHEV + '</summary><div>' +
+    got.map(function (a) { return '<div class="ab"><span><b>' + a[1] + '</b><small>' + a[2] + '</small></span><span>' + ic("check") + '<span class="sr">erreicht</span></span></div>'; }).join("") +
+    open.map(function (a) { return '<div class="ab off"><span><b>' + a[1] + '</b><small>' + a[2] + '</small></span><span>' + val(a) + '</span></div>'; }).join("") +
+    '<p class="small muted" style="padding:0 16px">Eine Einheit ist ein Training oder mindestens 10 Minuten Cardio. Eine Woche Pause unterbricht die Serie nicht.</p></div></details>';
+}
+/* Zeile in der Tagesübersicht */
+function gameLine() {
+  if (!S.opt.game) return "";
+  var g = gameStats(), n = g.n ? (g.n - 1) % 10 + 1 : 0;
+  return '<div class="card list"><button class="item pd" data-act="tab" data-t="history"><span class="tx"><span class="exname">Stempelkarte: ' + n + ' von 10</span><span class="exline">' + (g.streak ? 'Serie: ' + weeksText(g.streak) + '. ' : '') + 'Diese Woche ' + Math.min(g.now, 2) + ' von 2 Einheiten</span></span>' + ic("right", "chev") + '</button></div>';
+}
+/* Abschlussfenster: neuer Stempel und neue Abzeichen */
+function sumGame(k, done, total) {
+  if (!S.opt.game) return "";
+  var miss = Math.min(3, total) - done, g = gameStats({ add: k });
+  if (miss > 0) return '<div class="tip">Für einen Stempel ' + (miss === 1 ? 'fehlt noch 1 Übung.' : 'fehlen noch ' + miss + ' Übungen.') + '</div>';
+  var old = reached(gameStats({ skip: k })).map(function (a) { return a[0]; }), neu = reached(g).filter(function (a) { return !S.ach[a[0]] && old.indexOf(a[0]) < 0; });
+  var at = g.tr.map(function (x) { return x.k; }).indexOf(k);
+  return '<div>' + stampCard(g.tr.slice(0, at + 1), true, !S.fin[k]) + '</div>' + (neu.length ? '<div><h3>' + (neu.length === 1 ? 'Neues Abzeichen' : 'Neue Abzeichen') + '</h3>' + neu.map(function (a) { return '<div class="ab"><span><b>' + a[1] + '</b><small>' + a[2] + '</small></span><span>' + ic("check") + '</span></div>'; }).join("") + '</div>' : '');
+}
 /* ---------- Optionen ---------- */
 function sw(k, name, sub, on) { return '<button class="item sw" role="switch" aria-checked="' + !!on + '" data-act="optsw" data-k="' + k + '"><span class="tx"><span class="exname">' + name + '</span>' + (sub ? '<span class="exline">' + sub + '</span>' : '') + '</span><i aria-hidden="true"></i></button>'; }
 var RESETS = {
   plan: ["Pläne löschen", "Entfernt deinen Plan aus den Fragen und „Mein Plan“. Gewichte, Verlauf und Einstellungen bleiben.", "Pläne wirklich löschen?", "Pläne gelöscht."],
-  logs: ["Trainingsdaten löschen", "Entfernt Gewichte, Verlauf, Cardio und Notizen und beginnt wieder bei Woche 1. Dein Plan und die Geräteeinstellungen bleiben.", "Trainingsdaten wirklich löschen?", "Trainingsdaten gelöscht."],
+  logs: ["Trainingsdaten löschen", "Entfernt Gewichte, Verlauf, Erfolge, Cardio und Notizen und beginnt wieder bei Woche 1. Dein Plan und die Geräteeinstellungen bleiben.", "Trainingsdaten wirklich löschen?", "Trainingsdaten gelöscht."],
   all: ["Auf Werkseinstellungen zurücksetzen", "Löscht alles: Pläne, Gewichte, Verlauf, Geräteeinstellungen und Optionen. Danach ist die App wie neu.", "Wirklich alles löschen?", "Die App ist auf Werkseinstellungen zurückgesetzt."]
 };
 function restBtns() { return '<div class="rests">' + [60, 90, 120, 180].concat([60, 90, 120, 180].indexOf(S.rest) < 0 ? [S.rest] : []).sort(function (a, b) { return a - b; }).map(function (x) { return '<button class="lvbtn" data-act="rest" data-s="' + x + '" aria-pressed="' + (x === S.rest) + '">' + restText(x) + ' min</button>'; }).join("") + '</div>'; }
@@ -2231,7 +2345,7 @@ function viewOpt() {
     sw("auto", "Pausenuhr", "Startet, sobald du einen Satz abhakst", o.auto) +
     sw("vib", "Vibrieren am Ende", "", o.vib) + sw("snd", "Ton am Ende", "", o.snd) +
     sw("wake", "Bildschirm bleibt an", "Solange eine Pause läuft", o.wake) + '</div>' +
-    '<h2>Anzeige</h2><div class="card list">' + sw("motion", "Bewegte Bilder", "Übungen als Bewegung zeigen", !still()) + sw("big", "Größere Darstellung", "Schrift und Knöpfe etwas größer", o.big) + '</div>' +
+    '<h2>Anzeige</h2><div class="card list">' + sw("motion", "Bewegte Bilder", "Übungen als Bewegung zeigen", !still()) + sw("big", "Größere Darstellung", "Schrift und Knöpfe etwas größer", o.big) + sw("game", "Erfolge", "Stempelkarte, Serie und Abzeichen zeigen", o.game) + '</div>' +
     '<h2>Daten sichern</h2><div class="card list"><div class="optx"><div class="small muted">Deine Daten liegen auf diesem Gerät und, wenn du angemeldet bist, in deinem Konto. Kopiere sie als Text, zum Beispiel vor einem Handywechsel.</div>' +
     '<button class="btn" data-act="copy">Daten kopieren</button></div><details class="mach" data-od="imp"' + (openSet.imp ? " open" : "") + '><summary class="optsum"><b>Daten wiederherstellen</b>' + CHEV + '</summary><div class="optx"><label class="sr" for="importbox">Gesicherter Text</label><textarea id="importbox" placeholder="Gesicherten Text hier einfügen"></textarea>' +
     '<button class="del" id="impbtn" data-act="import">Daten wiederherstellen</button></div></details><div class="msg optmsg" id="msg" role="status"></div></div>' +
@@ -2251,7 +2365,7 @@ function doReset(k) {
   undo = { json: JSON.stringify(S), motion: motionSet() };
   stopTimer(); focus = null; saveFocus(); sel = {}; askKg = ""; gz = null; bld = null; bpick = null; cplan = ""; cmsg = ""; planMsg = ""; planText = ""; cplanDel = false;
   if (k === "plan") { S.custom = null; S.auto = null; S.prog = ""; }
-  else if (k === "logs") { ["logs", "done", "fin", "mob", "notes", "keep", "cardio", "cstart", "week"].forEach(function (x) { S[x] = f[x]; }); if (S.auto) S.auto.start = 1; S.plan = f.plan; }
+  else if (k === "logs") { ["logs", "done", "fin", "mob", "notes", "keep", "cardio", "cstart", "week", "ach"].forEach(function (x) { S[x] = f[x]; }); if (S.auto) S.auto.start = 1; S.plan = f.plan; }
   else { S = f; setMotion(null); Object.keys(CF).forEach(function (x) { CF[x] = ""; }); cdev = "run"; mq = ""; mf = "all"; openSet = {}; }
   S.ts = Date.now(); clearTimeout(saveTimer); persist();
   optMsg = RESETS[k][3];
@@ -2281,9 +2395,10 @@ function viewHistory() {
   Object.keys(S.done).forEach(function (k) { ds[k.split("|").slice(0, 2).join("|")] = 1; });
   Object.keys(S.fin).forEach(function (k) { ds[k] = 1; });
   var list = Object.keys(S.logs).filter(function (id) { return EX[id]; }).map(function (id) { return { id: id, es: entries(id) }; }).filter(function (x) { return x.es.length; });
+  if (S.opt.game) h += viewGame() + (list.length ? '<h2>Gewichte</h2>' : '');
   if (!list.length) h += '<div class="card empty"><span>Nach deinem ersten abgehakten Satz siehst du hier, wie sich deine Gewichte entwickeln.</span><button class="btn fill" data-act="tab" data-t="train">Zum Training</button></div>';
   else {
-    h += '<div class="stats"><div class="stat"><b>' + (ks.length ? ks.filter(function (k) { return dayDone(k, S.week); }).length + '/' + ks.length : '–') + '</b>' + (ks.length ? 'in Woche ' + S.week : 'kein Plan') + '</div><div class="stat"><b>' + Object.keys(ds).length + '</b>Trainings</div><div class="stat"><b>' + list.length + '</b>Übungen</div></div>';
+    if (!S.opt.game) h += '<div class="stats"><div class="stat"><b>' + (ks.length ? ks.filter(function (k) { return dayDone(k, S.week); }).length + '/' + ks.length : '–') + '</b>' + (ks.length ? 'in Woche ' + S.week : 'kein Plan') + '</div><div class="stat"><b>' + Object.keys(ds).length + '</b>Trainings</div><div class="stat"><b>' + list.length + '</b>Übungen</div></div>';
     list.forEach(function (x) { var l = x.es[x.es.length - 1]; x.o = l.w * 1e13 + l.t; });
     list.sort(function (a, b) { return b.o - a.o; }).forEach(function (x) {
       var kg = x.es.some(function (e) { return topOf(e.sets) != null; }), es = x.es.filter(function (e) { return !kg || topOf(e.sets) != null; });
@@ -2398,7 +2513,9 @@ document.addEventListener("click", function (ev) {
   else if (a === "sum") openSheet("sum");
   else if (a === "finish") {
     var nd = nextDay(S.plan, S.week);
-    S.fin[S.plan + "|" + S.week] = Date.now(); S.plan = nd.p; S.week = nd.w;
+    var fk = S.plan + "|" + S.week; if (!S.fin[fk]) S.fin[fk] = Date.now();
+    if (S.opt.game) award(gameStats());
+    S.plan = nd.p; S.week = nd.w;
     closeSheet(); stopTimer(); if (tWake) tWake.release().catch(function () {});
     resetOpen(); delete openSet.note; touch(); render(); window.scrollTo(0, 0);
   }
@@ -2502,7 +2619,9 @@ document.addEventListener("click", function (ev) {
     if (!cm) { cmsg = "Bitte Minuten eintragen."; render(); return; }
     S.cardio.unshift({ t: Date.now(), dev: cdev, min: cm, lvl: cdev === "run" ? runLvl() : CF.lvl.trim(), dist: num(CF.dist), hr: parseInt(CF.hr, 10) || null });
     S.cardio = S.cardio.slice(0, 200);
-    CF = { min: "", lvl: "", speed: "", inc: "", dist: "", hr: "" }; cmsg = "Gespeichert."; cplan = ""; touch(); render();
+    CF = { min: "", lvl: "", speed: "", inc: "", dist: "", hr: "" }; cmsg = "Gespeichert."; cplan = "";
+    if (S.opt.game) { var na = award(gameStats()); if (na.length) cmsg += (na.length === 1 ? " Neues Abzeichen: " : " Neue Abzeichen: ") + na.map(function (x) { return x[1]; }).join(", ") + "."; }
+    touch(); render();
   }
   else if (a === "cdel") {
     var cid = +b.dataset.id;
