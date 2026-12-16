@@ -533,7 +533,7 @@ Object.assign(HOW, {
   ]
 });
 HOW.latcable = HOW.lat;
-HOW.vchest = HOW.chest;
+HOW.vchest = HOW.platepress = HOW.chest;
 
 /* Gewichtsstapel (kg) der Vertical Chest Press und der Vertical Row, abgelesen von den Platten */
 var STACK_FLY = [4, 9, 14, 19, 24, 29, 34, 39, 44, 49, 54, 59, 64, 69, 74, 79, 84, 89, 94];
@@ -564,7 +564,7 @@ var MACHINES = {
   shoulder: { name: "Shoulder Press", muscle: "Schulter", qr: "bcWTDf",
               stack: STACK_DHZ,
               info: "Konvergierende Gerätearme sorgen für natürliches Überkopfdrücken und viel Trainingskomfort. Die zurückgelehnte Sitzposition sorgt für korrekte Haltung und entlastet die Gelenke." },
-  vchest:   { name: "Vertical Chest Press", muscle: "Brust", qr: "bcWTAk",
+  vchest:   { name: "Vertical Press", muscle: "Brust", qr: "bcWTAk",
               stack: STACK_DHZ,
               info: "Stabile Gerätearme sorgen für eine natürliche, nach vorne gerichtete Pressbewegung. Über die verstellbare Startposition stellst du den Bewegungsbereich selbst ein." },
   row:      { name: "Vertical Row", muscle: "Oberer Rücken", qr: "bcWTv7",
@@ -645,9 +645,9 @@ var SECTIONS = [
 
 /* Übungen. reps = Zielbereich aus deinem Plan. */
 var EX = {
-  chest:   { name: "Brustpresse", lo: 6, hi: 10, m: "chest" },
-  chestUp: { name: "Obere Brust: Schrägbank oder Brustpresse", lo: 8, hi: 12, m: "chest" },
-  chestC:  { name: "Brust: Kurzhanteln oder Brustpresse", lo: 6, hi: 10, m: "chest" },
+  chest:   { name: "Brustpresse", lo: 6, hi: 10, m: "vchest" },
+  chestUp: { name: "Obere Brust: Schrägbank oder Brustpresse", lo: 8, hi: 12, m: "vchest", free: 1 },
+  chestC:  { name: "Brust: Kurzhanteln oder Brustpresse", lo: 6, hi: 10, m: "vchest", free: 1 },
   vrow:    { name: "Rudern mit Brustpolster", lo: 8, hi: 12, m: "row" },
   rowC:    { name: "Rudern an der Maschine", lo: 8, hi: 12, m: "row" },
   legcurl: { name: "Beinbeuger im Liegen", lo: 10, hi: 15, m: "legcurl" },
@@ -669,7 +669,8 @@ var EX = {
   backext: { name: "Rückenstrecker", lo: 10, hi: 15, m: "backext" },
   torso:   { name: "Rumpfdrehen", lo: 12, hi: 15, m: "torso", per: "je Seite" },
   shoulder:{ name: "Schulterpresse", lo: 8, hi: 12, m: "shoulder" },
-  vchest:  { name: "Brustpresse aufrecht", lo: 8, hi: 12, m: "vchest" },
+  vchest:  { name: "Brustpresse leichter", lo: 8, hi: 12, m: "vchest" },
+  platepress: { name: "Brustpresse mit Scheiben", lo: 6, hi: 10, m: "chest" },
   incline: { name: "Schrägbankdrücken mit Langhantel", lo: 8, hi: 12, m: "inclinebench" },
   latcable:{ name: "Latzug am Kabelturm", lo: 8, hi: 12, m: "latcable" },
   tbar:    { name: "T-Bar-Rudern", lo: 8, hi: 12, m: "tbar" },
@@ -922,6 +923,8 @@ function viewCustomEmpty() {
   return '<div class="titlerow"><div><h1>Mein Plan</h1><div class="small muted">Noch kein eigener Plan geladen</div></div></div>' + progsHtml() + customCard() +
     foot();
 }
+/* Bis v31 hing die Brustpresse an "chest": alte Notiz zeigen, bis eine eigene eingetragen ist. */
+function setupOf(m) { return S.setup[m] !== undefined ? S.setup[m] : (m === "vchest" && S.setup.chest) || ""; }
 function exOf(id, p) {
   var e = EX[id], d = PLANS[p] || {}, o = d.over && d.over[id];
   if (!o && d.reps && !e.per) o = d.reps;
@@ -1044,8 +1047,9 @@ function entries(id) {
     .filter(function (e) { return e.w > 0 && (topOf(e.sets) != null || topReps(e.sets)); })
     .sort(function (a, b) { return a.w - b.w || a.t - b.t; });
 }
+/* free: Übung geht auch mit Kurzhanteln, deshalb normale 2,5-kg-Schritte. */
 /* Geräte mit Gewichtsstapel springen von Platte zu Platte statt in 2,5-kg-Schritten */
-function stackOf(id) { var m = EX[id] && EX[id].m && MACHINES[EX[id].m]; return m && m.stack; }
+function stackOf(id) { var m = EX[id] && EX[id].m && !EX[id].free && MACHINES[EX[id].m]; return m && m.stack; }
 function stepKg(id, base, d) {
   var st = stackOf(id), i;
   if (!st) return Math.max(0, Math.round((base + d) * 10) / 10);
@@ -1117,7 +1121,7 @@ var WGS = { P: [62, 82], t: 22, F: [99, 111], F2: [16, 106], kb: [1, -1], kb2: [
 var CAT = { P: [52, 80], t: 0, th: -90, sh: 180, ua: -90, fa: -90 };
 
 var PIC = {
-  chest: { view: "3", hl: "arm", both: 1, o: 0, line: 1, yaw: 48, pit: 16, gy: 106, hold: "grip", mat: [40, -26, 42], arms: { p: [29, 4, 104], disc: 1 }, vb: [14, -7, 140, 126], p3: [["bench", [0, -10, 42], [0, -10, 70], -20], ["pad", [-9, 2, 25], [9, 2, 25], -9], ["pad", [-9, 10, 25], [9, 10, 25], -9], ["fr", [0, 2, 0], [0, 2, 24], -9]], a: { P: [0, 0, 32], S: [0, 0, 66], F: [13, 25, 3], kb: [.3, 1, .6], W: [21, 13, 57], eb: [1, -.5, -.5] }, b: { P: [0, 0, 32], S: [0, 0, 66], F: [13, 25, 3], kb: [.3, 1, .6], W: [13, 32, 65], eb: [1, 0, -.4] }, la: "Rücken an die Lehne, Griffe seitlich neben der Brust", lb: "Beide Griffe nach vorn drücken, Arme fast strecken" },
+  platepress: { view: "3", hl: "arm", both: 1, o: 0, line: 1, yaw: 48, pit: 16, gy: 106, hold: "grip", mat: [40, -26, 42], arms: { p: [29, 4, 104], disc: 1 }, vb: [14, -7, 140, 126], p3: [["bench", [0, -10, 42], [0, -10, 70], -20], ["pad", [-9, 2, 25], [9, 2, 25], -9], ["pad", [-9, 10, 25], [9, 10, 25], -9], ["fr", [0, 2, 0], [0, 2, 24], -9]], a: { P: [0, 0, 32], S: [0, 0, 66], F: [13, 25, 3], kb: [.3, 1, .6], W: [21, 13, 57], eb: [1, -.5, -.5] }, b: { P: [0, 0, 32], S: [0, 0, 66], F: [13, 25, 3], kb: [.3, 1, .6], W: [13, 32, 65], eb: [1, 0, -.4] }, la: "Rücken an die Lehne, Griffe seitlich neben der Brust", lb: "Beide Griffe nach vorn drücken, Arme fast strecken" },
   shoulder: { hl: "arm", o: 12, hold: "grip", lev: [24, 34], props: SEATM.concat([STL]), a: po(SIT, { W: [76, 45], eb: [.6, 1] }), b: po(SIT, { W: [67, 17], eb: [1, .4] }), la: "Griffe auf Schulterhöhe", lb: "Gerade nach oben drücken" },
   lat: { hl: "arm", o: -14, hold: "grip", lev: [124, 12], props: [pad(52, 93, 82, 93), fr(64, 98, 64, 112), ["roll", 84, 74], fr(84, 74, 124, 74), fr(124, 12, 124, 113), fr(46, 113, 138, 113), ["disc", 124, 34]], a: po(SIT, { W: [76, 21], eb: [1, .2] }), b: po(SIT, { t: 98, W: [74, 45], eb: [-.4, 1] }), la: "Oberschenkel unter die Rollen, Arme lang", lb: "Griffe bis Kinnhöhe ziehen, Ellbogen nach unten" },
   vrow: { hl: "arm", o: -14, hold: "grip", lev: [112, 104], props: [pad(50, 93, 78, 93), fr(64, 98, 64, 113), pad(77, 44, 77, 72), fr(82, 60, 112, 104), fr(46, 113, 130, 113), STR], a: po(SIT, { P: [60, 84], t: 88, W: [93, 57], eb: [0, 1] }), b: po(SIT, { P: [60, 84], t: 88, W: [72, 62], eb: [-1, .4] }), la: "Brust ans Polster, Arme lang", lb: "Ellbogen nach hinten ziehen, kurz halten" },
@@ -1174,7 +1178,7 @@ var PIC = {
   bridge: { hl: "leg", tr: "P", o: 40, a: { P: [80, 105], t: 180, h: 180, F: [108, 111], kb: [.2, -1], W: [79, 112], eb: [0, 1] }, b: { P: [78, 86], t: 214, h: 180, F: [108, 111], kb: [.2, -1], W: [82, 112], eb: [0, 1] }, la: "Auf dem Rücken liegen, Füße aufstellen", lb: "Hüfte heben, oben kurz halten" }
 };
 /* Gleiche Bewegung, aber mit Gewichtsstapel statt Scheiben */
-PIC.vchest = { view: "3", hl: "arm", both: 1, o: 0, line: 1, yaw: 48, pit: 16, gy: 106, hold: "grip", mat: [40, -26, 42], arms: { p: [29, 14, 8] }, stk: [-50, -22], vb: [14, 4, 140, 114], p3: [["bench", [0, -10, 42], [0, -10, 70], -20], ["pad", [-9, 2, 25], [9, 2, 25], -9], ["pad", [-9, 10, 25], [9, 10, 25], -9], ["fr", [0, 2, 0], [0, 2, 24], -9]], a: { P: [0, 0, 32], S: [0, 0, 66], F: [13, 25, 3], kb: [.3, 1, .6], W: [21, 13, 61], eb: [1, -.5, -.5] }, b: { P: [0, 0, 32], S: [0, 0, 66], F: [13, 25, 3], kb: [.3, 1, .6], W: [13, 32, 58], eb: [1, 0, -.4] }, la: "Rücken an die Lehne, Griffe seitlich auf Schulterhöhe", lb: "Beide Griffe nach vorn drücken, Arme fast strecken" };
+PIC.chest = PIC.vchest = { view: "3", hl: "arm", both: 1, o: 0, line: 1, yaw: 48, pit: 16, gy: 106, hold: "grip", mat: [40, -26, 42], arms: { p: [29, 14, 8] }, stk: [-50, -22], vb: [14, 4, 140, 114], p3: [["bench", [0, -10, 42], [0, -10, 70], -20], ["pad", [-9, 2, 25], [9, 2, 25], -9], ["pad", [-9, 10, 25], [9, 10, 25], -9], ["fr", [0, 2, 0], [0, 2, 24], -9]], a: { P: [0, 0, 32], S: [0, 0, 66], F: [13, 25, 3], kb: [.3, 1, .6], W: [21, 13, 61], eb: [1, -.5, -.5] }, b: { P: [0, 0, 32], S: [0, 0, 66], F: [13, 25, 3], kb: [.3, 1, .6], W: [13, 32, 58], eb: [1, 0, -.4] }, la: "Rücken an die Lehne, Griffe seitlich auf Schulterhöhe", lb: "Beide Griffe nach vorn drücken, Arme fast strecken" };
 PIC.latcable = po(PIC.lat, { lev: null, cable: [80, 5], props: [pad(52, 93, 82, 93), fr(64, 98, 64, 112), ["roll", 84, 74], fr(84, 74, 120, 74), fr(80, 5, 136, 5), fr(120, 5, 120, 113), STR] });
 var PICMAP = { rowC: "vrow", dip: "tri", preacher: "bicep", camber: "bicep", bbthrust: "thrust", dbbench: "chestC", dbincline: "chestUp", dbhammer: "dbcurl", kbrow: "dbrow", platetwist: "rtwist" };
 var MOBKEYS = ["wgs", "cat", "n90", "arm", "bridge"];
@@ -1551,7 +1555,7 @@ function viewMob(p, w) {
 }
 function viewEx(id, p, w) {
   var ids = PLANS[p].ex, n = ids.indexOf(id), e = exOf(id, p), m = e.m ? MACHINES[e.m] : null, sets = getSets(id, w, p), s = suggest(id, w, p);
-  var isDone = !!S.done[doneKey(p, w, id)], setup = e.m && S.setup[e.m], cur = curSet(id, p, w), started = sets.some(function (x, i) { return i > 0 && x.ok; });
+  var isDone = !!S.done[doneKey(p, w, id)], setup = e.m && setupOf(e.m), cur = curSet(id, p, w), started = sets.some(function (x, i) { return i > 0 && x.ok; });
   var h = focusBar('Übung ' + (n + 1) + ' von ' + ids.length, ids, p, w, id);
   h += '<div class="exhead"><h1>' + esc(e.name) + '</h1>' + (m ? '<div class="small muted">Gerät: ' + esc(m.name) + (setup ? ' · ' + esc(setup) : '') + '</div>' : '') + '</div>' + pics(id);
   var tip = PLANS[p].tips && PLANS[p].tips[id];
@@ -1685,7 +1689,7 @@ function machineBody(mid, name) {
   var link = m.qr ? '<a href="https://qrco.de/' + esc(m.qr) + '" target="_blank" rel="noopener">Herstellerseite (qrco.de/' + esc(m.qr) + ')</a>' : '';
   if (m.qr2) link += '<a href="https://qrco.de/' + esc(m.qr2) + '" target="_blank" rel="noopener">Herstellerseite Adductor (qrco.de/' + esc(m.qr2) + ')</a>';
   var stack = m.stack ? '<div class="muted">Gewichtsstufen: ' + m.stack.map(fmt).join(' · ') + ' kg</div>' : '';
-  return '<div class="machbody"><div class="field"><label for="set-' + mid + '">Meine Einstellung (Sitz, Polster)</label><input type="text" id="set-' + mid + '" data-set="' + mid + '" value="' + esc(S.setup[mid] || "") + '" placeholder="z. B. Sitz 4, Lehne 2"></div>' + info + stack + link + '</div>';
+  return '<div class="machbody"><div class="field"><label for="set-' + mid + '">Meine Einstellung (Sitz, Polster)</label><input type="text" id="set-' + mid + '" data-set="' + mid + '" value="' + esc(setupOf(mid)) + '" placeholder="z. B. Sitz 4, Lehne 2"></div>' + info + stack + link + '</div>';
 }
 var MGROUPS = [["all", "Alle"], ["plan", "In meinem Plan"], ["brust", "Brust", /brust/i], ["ruecken", "Rücken", /rücken|lat\b|latissimus/i], ["schulter", "Schulter", /schulter/i], ["arme", "Arme", /bizeps|trizeps|arme/i], ["beine", "Beine", /bein(?!heben)|gesäß|waden|quadrizeps|oberschenkel|hüft/i], ["bauch", "Bauch", /bauch|rumpf|core/i], ["cardio", "Cardio", /cardio/i]];
 var mq = "", mf = "all";
@@ -1704,7 +1708,7 @@ function machList() {
       if (q && (m.name + " " + m.muscle + " " + Object.keys(EX).filter(function (k) { return EX[k].m === mid; }).map(function (k) { return EX[k].name; }).join(" ")).toLowerCase().indexOf(q) < 0) return;
       var u = Object.keys(uses[mid] || {}).join(", ");
       part += '<details class="card' + (m.pending ? " pending" : "") + '" data-od="mc-' + mid + '"' + (openSet["mc-" + mid] ? " open" : "") + '><summary class="head"><div><div class="exname">' + esc(m.name) + '</div>' +
-        '<div class="exline">' + esc(m.muscle) + (u ? ' · ' + esc(u) : '') + '</div>' + (S.setup[mid] ? '<div class="mine">' + esc(S.setup[mid]) + '</div>' : '') + '</div>' + CHEV + '</summary><div class="inner">' + machineBody(mid) + '</div></details>';
+        '<div class="exline">' + esc(m.muscle) + (u ? ' · ' + esc(u) : '') + '</div>' + (setupOf(mid) ? '<div class="mine">' + esc(setupOf(mid)) + '</div>' : '') + '</div>' + CHEV + '</summary><div class="inner">' + machineBody(mid) + '</div></details>';
     });
     if (part) h += '<div class="sec">' + esc(sc[0]) + '</div>' + part;
   });
