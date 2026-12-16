@@ -224,6 +224,7 @@ svg.spark { width: 100%; height: auto; display: block; }
 .fg .fr, .fg .lv { stroke: var(--f-fr); stroke-width: 4; }
 .fg .pad { stroke: var(--f-pad); stroke-width: 7; }
 .fg .bench { stroke: var(--f-pad); stroke-width: 26; }
+.fg .hdl { stroke: var(--f-wt); stroke-width: 4; }
 .fg .mat { fill: var(--f-fr); opacity: .28; stroke: none; }
 .fg .pv, .fg .rl, .fg .pl { fill: var(--f-pad); }
 .fg .bgp { fill: var(--f-fr); opacity: .5; }
@@ -1116,7 +1117,7 @@ var WGS = { P: [62, 82], t: 22, F: [99, 111], F2: [16, 106], kb: [1, -1], kb2: [
 var CAT = { P: [52, 80], t: 0, th: -90, sh: 180, ua: -90, fa: -90 };
 
 var PIC = {
-  chest: { hl: "arm", o: -13, hold: "grip", lev: [116, 12], props: SEATM.concat([fr(116, 12, 124, 113), fr(108, 113, 138, 113), ["disc", 118, 32]]), a: po(SIT, { W: [75, 60], eb: [-1, .8] }), b: po(SIT, { W: [94, 54], eb: [-.3, 1] }), la: "Rücken an die Lehne, Griffe an der Brust", lb: "Nach vorn drücken, Arme fast strecken" },
+  chest: { view: "3", hl: "arm", both: 1, o: 0, line: 1, yaw: 48, pit: 16, gy: 106, hold: "grip", mat: [40, -26, 42], arms: { p: [29, 4, 104], disc: 1 }, vb: [14, -7, 140, 126], p3: [["bench", [0, -10, 42], [0, -10, 70], -20], ["pad", [-9, 2, 25], [9, 2, 25], -9], ["pad", [-9, 10, 25], [9, 10, 25], -9], ["fr", [0, 2, 0], [0, 2, 24], -9]], a: { P: [0, 0, 32], S: [0, 0, 66], F: [13, 25, 3], kb: [.3, 1, .6], W: [21, 13, 57], eb: [1, -.5, -.5] }, b: { P: [0, 0, 32], S: [0, 0, 66], F: [13, 25, 3], kb: [.3, 1, .6], W: [13, 32, 65], eb: [1, 0, -.4] }, la: "Rücken an die Lehne, Griffe seitlich neben der Brust", lb: "Beide Griffe nach vorn drücken, Arme fast strecken" },
   shoulder: { hl: "arm", o: 12, hold: "grip", lev: [24, 34], props: SEATM.concat([STL]), a: po(SIT, { W: [76, 45], eb: [.6, 1] }), b: po(SIT, { W: [67, 17], eb: [1, .4] }), la: "Griffe auf Schulterhöhe", lb: "Gerade nach oben drücken" },
   lat: { hl: "arm", o: -14, hold: "grip", lev: [124, 12], props: [pad(52, 93, 82, 93), fr(64, 98, 64, 112), ["roll", 84, 74], fr(84, 74, 124, 74), fr(124, 12, 124, 113), fr(46, 113, 138, 113), ["disc", 124, 34]], a: po(SIT, { W: [76, 21], eb: [1, .2] }), b: po(SIT, { t: 98, W: [74, 45], eb: [-.4, 1] }), la: "Oberschenkel unter die Rollen, Arme lang", lb: "Griffe bis Kinnhöhe ziehen, Ellbogen nach unten" },
   vrow: { hl: "arm", o: -14, hold: "grip", lev: [112, 104], props: [pad(50, 93, 78, 93), fr(64, 98, 64, 113), pad(77, 44, 77, 72), fr(82, 60, 112, 104), fr(46, 113, 130, 113), STR], a: po(SIT, { P: [60, 84], t: 88, W: [93, 57], eb: [0, 1] }), b: po(SIT, { P: [60, 84], t: 88, W: [72, 62], eb: [-1, .4] }), la: "Brust ans Polster, Arme lang", lb: "Ellbogen nach hinten ziehen, kurz halten" },
@@ -1173,7 +1174,7 @@ var PIC = {
   bridge: { hl: "leg", tr: "P", o: 40, a: { P: [80, 105], t: 180, h: 180, F: [108, 111], kb: [.2, -1], W: [79, 112], eb: [0, 1] }, b: { P: [78, 86], t: 214, h: 180, F: [108, 111], kb: [.2, -1], W: [82, 112], eb: [0, 1] }, la: "Auf dem Rücken liegen, Füße aufstellen", lb: "Hüfte heben, oben kurz halten" }
 };
 /* Gleiche Bewegung, aber mit Gewichtsstapel statt Scheiben */
-PIC.vchest = po(PIC.chest, { lev: [112, 12], props: SEATM.concat([fr(112, 12, 132, 12), STR]) });
+PIC.vchest = { view: "3", hl: "arm", both: 1, o: 0, line: 1, yaw: 48, pit: 16, gy: 106, hold: "grip", mat: [40, -26, 42], arms: { p: [29, 14, 8] }, stk: [-50, -22], vb: [14, 4, 140, 114], p3: [["bench", [0, -10, 42], [0, -10, 70], -20], ["pad", [-9, 2, 25], [9, 2, 25], -9], ["pad", [-9, 10, 25], [9, 10, 25], -9], ["fr", [0, 2, 0], [0, 2, 24], -9]], a: { P: [0, 0, 32], S: [0, 0, 66], F: [13, 25, 3], kb: [.3, 1, .6], W: [21, 13, 61], eb: [1, -.5, -.5] }, b: { P: [0, 0, 32], S: [0, 0, 66], F: [13, 25, 3], kb: [.3, 1, .6], W: [13, 32, 58], eb: [1, 0, -.4] }, la: "Rücken an die Lehne, Griffe seitlich auf Schulterhöhe", lb: "Beide Griffe nach vorn drücken, Arme fast strecken" };
 PIC.latcable = po(PIC.lat, { lev: null, cable: [80, 5], props: [pad(52, 93, 82, 93), fr(64, 98, 64, 112), ["roll", 84, 74], fr(84, 74, 120, 74), fr(80, 5, 136, 5), fr(120, 5, 120, 113), STR] });
 var PICMAP = { rowC: "vrow", dip: "tri", preacher: "bicep", camber: "bicep", bbthrust: "thrust", dbbench: "chestC", dbincline: "chestUp", dbhammer: "dbcurl", kbrow: "dbrow", platetwist: "rtwist" };
 var MOBKEYS = ["wgs", "cat", "n90", "arm", "bridge"];
@@ -1212,10 +1213,10 @@ function pose3(s, o, j) {
   v.PR = g[0]; v.KR = g[1]; v.FR = g[2]; v.PL = h[0]; v.KL = h[1]; v.FL = h[2];
   ["R", "L"].forEach(function (x) { var f = v["F" + x]; v["T" + x] = [f[0] + Math.sin(q) * 7, f[1] + Math.cos(q) * 7, f[2] - 1]; });
   Object.keys(v).forEach(function (x) { j[x] = pr(s, v[x]); });
-  j.W = j.C || j.WR; j.one = !!C; j.K = j.KR;
+  j.VR = v.WR; j.VL = v.WL; j.W = j.C || j.WR; j.one = !!C; j.K = j.KR;
   return j;
 }
-function fig3(s, j) {
+function fig3(s, j, k) {
   var hl = s.hl, A = hl === "arm" ? "w" : "b", G = hl === "leg" ? "w" : "b", T = hl === "torso" ? "w" : "b", L = [], o = "";
   function add(d, x) { L.push([d, x]); }
   function seg(c, a, b, z) { add((a.d + b.d) / 2 + (z || 0), ln(c, [a, b])); }
@@ -1227,6 +1228,15 @@ function fig3(s, j) {
     seg("arm " + A, j["S" + x], j["E" + x], 4); seg("arm " + A, j["E" + x], j["W" + x], 4);
     if (!j.one) add(j["W" + x].d + 6, holdSvg(s.hold, j["W" + x]));
   });
+  /* Gerätehebel: auf jeder Seite einer, vom Drehpunkt bis zum Griff. */
+  if (s.arms) [["R", 1], ["L", -1]].forEach(function (x) {
+    var a = s.arms, w = j["V" + x[0]], z = x[1], g = pr(s, [z * a.p[0], a.p[1], a.p[2]]), e = pr(s, [z * a.p[0], w[1], w[2]]), c = pr(s, [z * (a.p[0] + 7), a.p[1] + (w[1] - a.p[1]) * .3, a.p[2] + (w[2] - a.p[2]) * .3]);
+    seg("lv", g, e); seg("hdl", e, j["W" + x[0]], 5); add(g.d, ci("pv", g, 3.5));
+    if (a.disc) add(c.d + 1, ci("ds", c, 10) + ci("hb", c, 2.5));
+    else seg("fr", g, pr(s, [z * a.p[0], a.p[1], 0]), -5);
+    if (a.disc) { var t = pr(s, [z * a.p[0], -22, 0]); seg("fr", g, t, -40); }
+  });
+  if (s.stk) { var q0 = pr(s, [s.stk[0], s.stk[1], 0]); add(-99, propSvg(["stack", q0[0] - 11, q0[1] - 64], k)); }
   if (j.one) add(j.C.d + (s.loop && j.C.d < j.H.d ? 1 : 6), holdSvg(s.hold, j.C));
   if (s.side) seg("cb", j.C, pr(s, s.side), 5);
   add((j.P.d + j.S.d) / 2, '<path class="tr ' + T + 'f" d="M' + [j.SL, j.SR, j.PR, j.PL].map(function (p) { return p.map(f1).join(" "); }).join("L") + 'Z"/>' + ln("nk", [j.S, j.H]));
@@ -1279,7 +1289,7 @@ function holdSvg(h, p) {
 }
 function figSvg(s, k) {
   var j = poseAt(s, k), o = "", hl = s.hl, A = hl === "arm" ? "w" : "b", G = hl === "leg" ? "w" : "b", SH = hl === "leg" || hl === "shin" ? "w" : "b", T = hl === "torso" ? "w" : "b";
-  if (s.view === "3") return fig3(s, j);
+  if (s.view === "3") return fig3(s, j, k);
   o += ln("gd", [[-10, 115.5], [170, 115.5]]);
   (s.props || []).forEach(function (q) { o += propSvg(q, k); });
   if (s.view === "f") {
