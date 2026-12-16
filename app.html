@@ -526,10 +526,10 @@ var MACHINES = {
               info: "Kurzhanteln von 2,5 bis 50 kg in 2,5-kg-Schritten (Marke Praenx), jede Größe doppelt als Paar, in Ständern an der Wand. Für Übungen im Stehen, Sitzen oder an der Bank." },
   rack:     { name: "Langhantel und Rack", muscle: "Langhantel-Übungen",
               info: "Langhantel im Rack zum Kniebeugen, Rudern, Schulterdrücken und Kreuzheben. Die Scheiben legst du selbst auf, Gummi- und Bumper-Scheiben stehen an den Ständern." },
-  szbar:    { name: "SZ-Stangen", muscle: "Bizeps, Trizeps",
-              info: "Ständer mit fest beladenen SZ-Stangen, auf den Scheiben sind 10 bis 30 kg zu lesen. Für Curls und Stirndrücken." },
+  szbar:    { name: "SZ- und gerade Stangen", muscle: "Bizeps, Trizeps",
+              info: "Ständer mit fest beladenen Stangen: auf einer Seite SZ-Stangen, auf der anderen gerade Stangen, je 10, 15, 20, 25 und 30 kg. Für Curls und Stirndrücken." },
   fly:      { name: "Butterfly", muscle: "Brust, hintere Schulter",
-              info: "Doppelgerät, am Gerät beschriftet mit Rear Delt Pec Fly. Laut Aufkleber nutzt du für die hintere Schulter (Rear Delt) die oberen Griffe und für die Brust (Pec Fly) die unteren Griffe. Zum Zeitpunkt des Fotos hing ein Schild Gerät defekt daran.",
+              info: "Doppelgerät, am Gerät beschriftet mit Rear Delt Pec Fly. Laut Aufkleber nutzt du für die hintere Schulter (Rear Delt) die oberen Griffe und für die Brust (Pec Fly) die unteren Griffe.",
               stack: STACK_FLY },
   camber:   { name: "Camber Curl (Titan, mit Scheiben)", muscle: "Bizeps",
               info: "Bizepsgerät von Titan, aufgeklebt ist BICEPS. Du belegst es selbst mit Scheiben. Oberarme auf das Polster legen und den Hebel mit beiden Händen nach oben curlen. Der Sitz lässt sich verstellen." },
@@ -563,18 +563,20 @@ var MACHINES = {
               info: "Ergometer mit Lüfterrad und beweglichen Griffen. Je fester du trittst und ziehst, desto höher der Widerstand." },
   rower:    { name: "Rudergerät (ATX)", muscle: "Cardio, Rücken, Beine",
               info: "Rudergerät mit Lüfterrad und Display. Ablauf: Beine strecken, dann Oberkörper nach hinten, dann Arme ziehen. Zurück in umgekehrter Reihenfolge." },
+  skierg:   { name: "Ski-Ergometer (ATX Air Power)", muscle: "Cardio, Rücken, Arme, Rumpf",
+              info: "Zuggerät mit Lüfterrad und Display. Beide Griffe von oben nach unten ziehen, dabei Rumpf anspannen und leicht in Hüfte und Knie gehen. Je kräftiger du ziehst, desto höher der Widerstand." },
   sandbag:  { name: "Sandbags", muscle: "Funktionelles Training",
-              info: "Sandsäcke in mehreren Gewichten am Ständer, farblich gekennzeichnet." },
+              info: "Sandsäcke am Ständer, farblich gekennzeichnet, unter anderem 9,1, 18,1 und 22,7 kg." },
   wallball: { name: "Medizinbälle / Wall Balls", muscle: "Funktionelles Training",
               info: "Wall Balls der Marke Forza mit 4, 6 und 9 kg." },
   kettle:   { name: "Kettlebells", muscle: "Funktionelles Training",
-              info: "Kettlebells der Marke Trendy Sport, nach Gewicht farblich sortiert, unter anderem 12, 16, 20 und 24 kg. Daneben liegen Widerstandsbänder." },
+              info: "Kettlebells der Marke Trendy Sport, nach Gewicht farblich sortiert, unter anderem 8, 12, 16, 20 und 24 kg. Daneben liegen Widerstandsbänder." },
   sprint:   { name: "Sprintbahn und Schlitten", muscle: "Funktionelles Training, Beine",
-              info: "Kunstrasenbahn mit Markierungen von 10 bis 100 m, dazu ein Schlitten mit Stangen und ein Kampfseil." },
+              info: "Kunstrasenbahn mit Markierungen von 1 bis 10, dazu ein Schlitten mit Stangen und ein Kampfseil." },
   plates:   { name: "Hantelscheiben-Ständer", muscle: "Zubehör",
               info: "Ständer mit gummierten Hantelscheiben." },
   bumper:   { name: "Bumper Plates (ATX)", muscle: "Zubehör",
-              info: "Farbige Bumper Plates mit 5, 10, 20 und 25 kg." },
+              info: "Farbige Bumper Plates mit 5, 10, 15, 20 und 25 kg." },
 };
 
 /* Bereiche im Tab Geräte */
@@ -583,7 +585,7 @@ var SECTIONS = [
   ["Kabelzug", ["cable","latcable"]],
   ["Plate-loaded Maschinen", ["chest","pulldown","camber","tbar","hack","hipthrust","calf","linpress"]],
   ["Freihanteln und Zubehör", ["press2","rack","szbar","flatbench","inclinebench","decline","adjbench","smith","plates","bumper"]],
-  ["Cardio", ["run","bike","recum","cross","airbike","rower"]],
+  ["Cardio", ["run","bike","recum","cross","airbike","rower","skierg"]],
   ["Funktionell", ["sandbag","wallball","kettle","sprint"]]
 ];
 
