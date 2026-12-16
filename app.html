@@ -8,7 +8,7 @@
    Tannengrün und Papierweiß, Orange nur für den arbeitenden Muskel. Linien statt Kästen, keine runden Ecken. Immer dunkel. Schriftgrößen: 12, 14, 16, 18, 24, 34. */
 :root {
   --bg: #18211D; --surface: #25312B; --ink: #E8E6DA; --muted: #A3B0A8; --line: #33403A; --edge: #6B7C73;
-  --ok: #8FC9A4; --ok-bg: #22382D; --danger: #FFA48F; --on-danger: #18211D;
+  --sheet: #1F2A25; --ok: #8FC9A4; --ok-bg: #22382D; --danger: #FFA48F; --on-danger: #18211D;
   --accent: #E8E6DA; --on-accent: #18211D; --muscle: #E9763D;
   --font-display: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: var(--font-display);
@@ -106,7 +106,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .sh .ab { padding-inline: 0; }
 .hvs { display: flex; margin-inline: -16px; padding-inline: 16px; border-bottom: 1px solid var(--line); gap: 4px; }
 .hvs button { flex: 1 1 auto; min-height: 44px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-size: 14px; }
-.hvs button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.hvs button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); font-weight: 600; }
 .hvs + .card { border-top: 0; margin-top: -12px; }
 .cdays, .cgridm { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
 .cdays { font-size: 12px; color: var(--muted); padding-bottom: 4px; }
@@ -124,9 +124,18 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .alts .th svg { max-width: 100%; max-height: 100%; }
 .link.pl { align-self: center; text-align: center; flex: 0 1 auto; font-variant-numeric: tabular-nums; }
 .discs { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 108px; }
-.discs span { flex: 0 1 34px; min-width: 22px; display: grid; place-items: center; background: var(--ink); color: var(--on-accent); font-size: 12px; font-weight: 600; }
+.discs span { flex: 0 1 34px; min-width: 22px; display: grid; place-items: center; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 600; }
 .discs .rod { width: 48px; height: 8px; background: var(--edge); } .discs .rod.end { width: 20px; }
 .filebtn { display: grid; place-items: center; cursor: pointer; } .filebtn:has(+ :focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.thg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tht { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border: 1px solid var(--edge); text-align: left; font-size: 12px; line-height: 1.3; min-height: 112px; }
+.tht b { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; } .thc { display: flex; gap: 4px; margin-bottom: 8px; } .thc i { width: 24px; height: 16px; }
+.tht[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: -1px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .three .lvbtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 4px; font-size: 14px; } .three i { width: 32px; height: 16px; border: 1px solid var(--edge); }
+.cwrap { display: flex; align-items: center; justify-content: center; gap: 16px; } .cprev { flex: 0 1 88px; min-width: 0; } .cprev svg { width: 100%; height: auto; display: block; }
+#cwheel { position: relative; flex: none; width: min(224px, 58vw); aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: crosshair; border: 1px solid var(--edge);
+  background: linear-gradient(rgba(0,0,0,var(--dim, 0)), rgba(0,0,0,var(--dim, 0))), radial-gradient(closest-side, #fff, transparent), conic-gradient(red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
+#cknob { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #000; pointer-events: none; }
 body.big .wrap { zoom: 1.12; }
 body.big .cta { bottom: calc((var(--nav) + var(--rest) + env(safe-area-inset-bottom, 0px)) / 1.12); }
 .seg { display: flex; gap: 4px; }
@@ -184,7 +193,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .presets button { padding: 0; }
 
 /* Auswahlfenster */
-#sheet { --surface: #1F2A25; --bg: #1F2A25; width: 100%; max-width: 560px; max-height: 88vh; margin: auto auto 0; border: 0; border-radius: 0; background: var(--surface); color: var(--ink); padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+#sheet { --surface: var(--sheet); --bg: var(--sheet); width: 100%; max-width: 560px; max-height: 88vh; margin: auto auto 0; border: 0; border-radius: 0; background: var(--surface); color: var(--ink); padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 #sheet::backdrop { background: rgba(0,0,0,.6); }
 #sheet[open] { animation: up .2s ease-out; }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
@@ -419,7 +428,7 @@ nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var
 nav div { max-width: 560px; height: 63px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
 nav button { border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; color: var(--muted); }
 nav button svg.ic { width: 22px; height: 22px; }
-nav button[aria-current="page"] { color: var(--ink); font-weight: 500; box-shadow: inset 0 2px 0 var(--ink); }
+nav button[aria-current="page"] { color: var(--ink); font-weight: 500; box-shadow: inset 0 2px 0 var(--accent); }
 
 #timer { position: fixed; z-index: 5; left: 0; right: 0; bottom: calc(var(--nav) + env(safe-area-inset-bottom, 0px)); height: 64px; background: var(--surface); color: var(--ink); border-top: 1px solid var(--edge); }
 #timer .in { max-width: 560px; height: 100%; margin: 0 auto; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 4px; }
@@ -427,7 +436,7 @@ nav button[aria-current="page"] { color: var(--ink); font-weight: 500; box-shado
 #timer .l { flex: 1; min-width: 0; font-size: 12px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #timer button { flex: none; min-height: 44px; min-width: 44px; border: 0; background: transparent; padding: 0 8px; font-size: 14px; font-weight: 600; }
 #timer .p { position: absolute; left: 0; top: 0; height: 4px; background: var(--accent); }
-#timer.ring { background: var(--ok); color: var(--on-accent); }
+#timer.ring { background: var(--ok); color: var(--bg); }
 @media (max-height: 480px) and (pointer: coarse) { body:has(input:focus, textarea:focus) nav, body:has(input:focus, textarea:focus) #timer { display: none; } }
 @media (max-width: 350px) { .kg { grid-template-columns: 36px minmax(0, 1fr) 36px; } .kg input[type="text"] { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, #sheet[open] { animation: none; transition: none; } }
@@ -985,18 +994,122 @@ function exOf(id, p) {
 
 /* ---------- State ---------- */
 var KEY = "kw24.v1", MAXW = 52;
+/* ---------- Farben ---------- */
+/* Ein Thema besteht aus vier Farben: Hintergrund, Knöpfe, Muskel, Erledigt. Alles andere wird daraus gemischt. "kraft" ist das Original aus dem CSS. */
+var TH = {
+  kraft: ["Kraftwerk", "Tannengrün und Papier", "#18211D", "#E8E6DA", "#E9763D", "#8FC9A4"],
+  eisen: ["Eisenbieger", "Stahl und Rost", "#1B1C1F", "#C9CED6", "#E0552F", "#9CC7B0"],
+  nacht: ["Nachtläufer", "Mitternacht und Signalgelb", "#0E1830", "#E6F04C", "#FF7D5C", "#6FD3C1"],
+  berserk: ["Berserker", "Ochsenblut und Glut", "#2C0F13", "#FF6A55", "#FFC04A", "#A9CF8E"],
+  fels: ["Felskletterer", "Granit und Moos, hell", "#E4E8E3", "#24543F", "#D0461B", "#1F7A4D"],
+  taucher: ["Tiefseetaucher", "Petrol und Koralle", "#07282F", "#63D6D2", "#FF8566", "#A6DB8C"],
+  frueh: ["Frühaufsteher", "Morgenrot, hell", "#FFDCC8", "#742645", "#D93A12", "#1E6B4C"],
+  disco: ["Discokugel", "Nachtclub und Neon", "#200F36", "#FF6FBE", "#54E6C4", "#C6E85A"],
+  mono: ["Minimalist", "Schwarz und Weiß, spart Akku", "#000000", "#FFFFFF", "#FF7A1F", "#8ED6A8"]
+};
+var cDraft = null, cRole = "bg", thSig = "", thCol = null;
+function okHex(x) { return /^#[0-9a-f]{6}$/i.test(x); }
+function okOwn(o) { return !!o && typeof o === "object" && okHex(o.bg) && okHex(o.acc) && okHex(o.mus); }
+function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+function hex(a) { return "#" + a.map(function (v) { return ("0" + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join("").toUpperCase(); }
+function cmix(a, b, t) { var x = rgb(a), y = rgb(b); return hex(x.map(function (v, i) { return v + (y[i] - v) * t; })); }
+function lum(h) { var c = rgb(h).map(function (v) { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+function cr(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+/* Farbe c so weit Richtung `to` schieben, bis sie sich von allen Flächen genug abhebt */
+function lift(c, on, min, to) { for (var t = 0; t <= 1; t += .04) { var m = cmix(c, to, t); if (on.every(function (b) { return cr(m, b) >= min; })) return m; } return to; }
+function hsv(h) { var c = rgb(h).map(function (v) { return v / 255; }), mx = Math.max.apply(null, c), d = mx - Math.min.apply(null, c), u = !d ? 0 : mx === c[0] ? (c[1] - c[2]) / d : mx === c[1] ? 2 + (c[2] - c[0]) / d : 4 + (c[0] - c[1]) / d; return { h: (u * 60 + 360) % 360, s: mx ? d / mx : 0, v: mx }; }
+function unhsv(o) { return hex([5, 3, 1].map(function (n) { var k = (n + o.h / 60) % 6; return 255 * (o.v - o.v * o.s * Math.max(0, Math.min(k, 4 - k, 1))); })); }
+/* Aus den Grundfarben alle Farben der App. Der Text bleibt immer lesbar, dafür werden Farben notfalls heller oder dunkler. */
+function mkTheme(t) {
+  var dark = lum(t.bg) < .2, far = dark ? "#FFFFFF" : "#000000", bg = lift(t.bg, [dark ? "#EDECE4" : "#15191A"], 8.5, dark ? "#000000" : "#FFFFFF"), ink = cmix(dark ? "#F1F0E8" : "#101414", bg, .03);
+  var sheet = cmix(bg, ink, .04), sf = cmix(bg, ink, .08), on = [bg, sheet, sf], acc = lift(t.acc, on, 3, far), ok = lift(t.ok || "#4FA878", on, 4.5, far);
+  return { "--bg": bg, "--sheet": sheet, "--surface": sf, "--ink": ink, "--muted": lift(cmix(bg, ink, .62), on, 4.6, far), "--line": cmix(bg, ink, .16), "--edge": lift(cmix(bg, ink, .4), on, 3, far),
+    "--ok": ok, "--ok-bg": cmix(bg, ok, .15), "--danger": lift(dark ? "#FF9A85" : "#B3261E", on, 4.6, far), "--on-danger": bg, "--accent": acc, "--on-accent": cr(acc, bg) >= 4.5 ? bg : cr(acc, "#FFFFFF") >= cr(acc, "#0B0E0D") ? "#FFFFFF" : "#0B0E0D", "--muscle": lift(t.mus, on, 2.6, far),
+    "--f-body": cmix(bg, ink, dark ? .78 : .42), "--f-arm": cmix(bg, ink, dark ? .92 : .54), "--f-fr": cmix(bg, ink, dark ? .25 : .2), "--f-pad": cmix(bg, ink, dark ? .38 : .29), "--f-wt": cmix(bg, ink, dark ? 1 : .82) };
+}
+function thBase(id) { var a = TH[id]; return { bg: a[2], acc: a[3], mus: a[4], ok: a[5] }; }
+function thNow() { return cDraft || (S.opt.th === "own" ? S.opt.own : thBase(S.opt.th)); }
+function paintTheme() {
+  var std = !cDraft && S.opt.th === "kraft", t = thNow(), sig = std ? "" : JSON.stringify(t), r = document.documentElement; if (thCol && sig === thSig) return;
+  thSig = sig; var v = mkTheme(t);
+  Object.keys(v).forEach(function (k) { if (std) r.style.removeProperty(k); else r.style.setProperty(k, v[k]); });
+  var c = thCol = std ? { bg: "#18211D", ink: "#E8E6DA", muted: "#A9B5AD", ok: "#8FC9A4", line: "#3A4841" } : { bg: v["--bg"], ink: v["--ink"], muted: v["--muted"], ok: v["--ok"], line: cmix(v["--bg"], v["--ink"], .22) };
+  r.style.colorScheme = lum(c.bg) < .2 ? "dark" : "light"; r.style.background = c.bg;
+  if (cDraft) return;
+  /* Start-Hülle, Statusleiste und Widget der Android-App */
+  try { if (std) localStorage.removeItem("kw24.bg"); else localStorage.setItem("kw24.bg", c.bg); } catch (e) {}
+  var P = plug("KwWidget"); if (P && P.bars) P.bars({ color: c.bg, light: lum(c.bg) >= .2 }).catch(function () {});
+}
+function themeOpts() {
+  var own = S.opt.own, ids = Object.keys(TH);
+  function tile(id, name, sub, t) {
+    var v = id === "kraft" ? { "--bg": "#18211D", "--ink": "#E8E6DA", "--muted": "#A3B0A8", "--accent": "#E8E6DA", "--muscle": "#E9763D", "--ok": "#8FC9A4" } : mkTheme(t), on = S.opt.th === id;
+    return '<button class="tht" data-act="theme" data-k="' + id + '" aria-pressed="' + on + '" style="background:' + v["--bg"] + ';color:' + v["--ink"] + '"><span class="thc" aria-hidden="true">' + ["--accent", "--muscle", "--ok"].map(function (k) { return '<i style="background:' + v[k] + '"></i>'; }).join("") + '</span><b>' + name + '</b><span style="color:' + v["--muted"] + '">' + (on ? "Ausgewählt" : sub) + '</span></button>';
+  }
+  return '<h2>Farben</h2><div class="card list"><div class="optx"><div class="thg">' + ids.map(function (id) { return tile(id, TH[id][0], TH[id][1], thBase(id)); }).join("") + (own ? tile("own", "Meine Farben", "Selbst gemischt", own) : "") + '</div><button class="btn" data-act="cedit">' + (own ? "Meine Farben ändern" : "Eigene Farben mischen") + '</button></div></div>';
+}
+var CROLE = { bg: ["Hintergrund", "Die Grundfarbe der App. Text und Linien passen sich an."], acc: ["Knöpfe", "Große Knöpfe und der aktive Tab."], mus: ["Muskel", "Der arbeitende Muskel in den Übungsbildern."] };
+function colorHtml() {
+  var c = cDraft[cRole], o = hsv(c);
+  return '<div class="sh"><div class="shh"><h2>Meine Farben</h2><button class="link" data-act="sheetx">Abbrechen</button></div>' +
+    '<div class="three">' + Object.keys(CROLE).map(function (k) { return '<button class="lvbtn" data-act="crole" data-k="' + k + '" aria-pressed="' + (k === cRole) + '"><i id="cs-' + k + '" style="background:' + cDraft[k] + '"></i>' + CROLE[k][0] + '</button>'; }).join("") + '</div>' +
+    '<div class="small muted">' + CROLE[cRole][1] + '</div>' +
+    '<div class="cwrap"><div id="cwheel" tabindex="0" role="application" aria-label="Farbkreis. Pfeiltasten links und rechts ändern den Farbton, hoch und runter die Kräftigkeit."><i id="cknob"></i></div><div class="cprev" aria-hidden="true">' + thumb("legpress") + '</div></div>' +
+    '<div><label class="small" for="cv">Helligkeit</label><div class="sl"><input type="range" id="cv" min="0" max="100" value="' + Math.round(o.v * 100) + '" style="--v:' + Math.round(o.v * 100) + '%"></div></div>' +
+    '<div class="field"><label for="chex">Farbcode</label><input type="text" id="chex" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + c + '"></div>' +
+    '<div class="small" id="cwarn" role="status"></div><button class="btn fill" data-act="csaveown">Farben übernehmen</button></div>';
+}
+var cH = { h: 0, s: 0, v: 1 };
+function cLoad() { var o = hsv(cDraft[cRole]); if (o.s < .01) o.h = cH.h; cH = o; }
+/* Nur Farben, Punkt und Felder neu setzen, damit das Ziehen flüssig bleibt */
+function cPaint(from) {
+  var k = document.getElementById("cknob"), w = document.getElementById("cwheel"); if (!k || !cDraft) return;
+  var a = cH.h * Math.PI / 180; k.style.left = 50 + 50 * cH.s * Math.sin(a) + "%"; k.style.top = 50 - 50 * cH.s * Math.cos(a) + "%"; k.style.background = cDraft[cRole];
+  w.style.setProperty("--dim", (1 - cH.v) * .6);
+  var r = document.getElementById("cv"), x = document.getElementById("chex"), p = Math.round(cH.v * 100);
+  if (from !== "cv") r.value = p; r.style.setProperty("--v", p + "%");
+  if (from !== "chex") x.value = cDraft[cRole];
+  document.getElementById("cs-" + cRole).style.background = cDraft[cRole];
+  var now = mkTheme(cDraft)[{ bg: "--bg", acc: "--accent", mus: "--muscle" }[cRole]];
+  document.getElementById("cwarn").textContent = cr(now, cDraft[cRole]) > 1.06 ? "Die App nimmt " + (lum(now) > lum(cDraft[cRole]) ? "einen helleren" : "einen dunkleren") + " Ton (" + now + "), damit alles lesbar bleibt." : "";
+  paintTheme();
+}
+function cSet(o, from) { cH = { h: (o.h + 360) % 360, s: Math.max(0, Math.min(1, o.s)), v: Math.max(0, Math.min(1, o.v)) }; cDraft[cRole] = unhsv(cH); cPaint(from); }
+function cEnd() { if (cDraft) { cDraft = null; paintTheme(); } }
+var cDrag = false;
+function cPoint(ev) {
+  var r = document.getElementById("cwheel").getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 2 - 1, y = (ev.clientY - r.top) / r.height * 2 - 1;
+  /* Wer im Schwarzen dreht, will die Farbe sehen */
+  cSet({ h: Math.atan2(x, -y) * 180 / Math.PI, s: Math.sqrt(x * x + y * y), v: cH.v < .08 ? .5 : cH.v });
+}
+document.addEventListener("pointerdown", function (ev) { var w = ev.target.closest && ev.target.closest("#cwheel"); if (!w || !cDraft) return; cDrag = true; try { w.setPointerCapture(ev.pointerId); } catch (e) {} cPoint(ev); });
+document.addEventListener("pointermove", function (ev) { if (cDrag && cDraft && document.getElementById("cwheel")) cPoint(ev); });
+["pointerup", "pointercancel"].forEach(function (n) { document.addEventListener(n, function () { cDrag = false; }); });
+document.addEventListener("input", function (ev) {
+  if (!cDraft) return;
+  if (ev.target.id === "cv") cSet({ h: cH.h, s: cH.s, v: ev.target.value / 100 }, "cv");
+  else if (ev.target.id === "chex") { var x = "#" + ev.target.value.trim().replace(/^#/, ""); if (okHex(x)) { cDraft[cRole] = x.toUpperCase(); cLoad(); cPaint("chex"); } }
+});
+document.addEventListener("keydown", function (ev) {
+  if (ev.target.id !== "cwheel" || !cDraft) return;
+  var d = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, .05], ArrowDown: [0, -.05] }[ev.key]; if (!d) return;
+  ev.preventDefault(); cSet({ h: cH.h + d[0], s: cH.s + d[1], v: cH.v });
+});
+
 var S = fresh();
 var tab = "train";
 var openSet = {};
 var statusText = "lokal gespeichert";
 
-function fresh() { return { cardio: [], cstart: 0, rest: 90, week: 1, plan: "A", prog: "", custom: null, auto: null, logs: {}, done: {}, mob: {}, notes: {}, setup: {}, fin: {}, keep: {}, opt: { auto: 1, snd: 0, vib: 1, wake: 1, big: 0, game: 1, npause: 1, ntrain: 0, nserie: 0, ndays: [1, 3, 5], ntime: "17:00", bak: 1 }, body: [], swap: {}, easy: {}, easyNo: 0, names: {}, bar: {}, ach: {}, ts: 0 }; }
+function fresh() { return { cardio: [], cstart: 0, rest: 90, week: 1, plan: "A", prog: "", custom: null, auto: null, logs: {}, done: {}, mob: {}, notes: {}, setup: {}, fin: {}, keep: {}, opt: { auto: 1, snd: 0, vib: 1, wake: 1, big: 0, game: 1, npause: 1, ntrain: 0, nserie: 0, ndays: [1, 3, 5], ntime: "17:00", bak: 1, hc: 0, th: "kraft", own: null }, body: [], swap: {}, easy: {}, easyNo: 0, names: {}, bar: {}, ach: {}, ts: 0 }; }
 function norm(o) {
   var f = fresh();
   if (!o || typeof o !== "object") return f;
   for (var k in f) if (o[k] !== undefined && typeof o[k] === typeof f[k]) f[k] = o[k];
   f.opt = Object.assign(fresh().opt, f.opt);
   if (!Array.isArray(f.body)) f.body = [];
+  if (!TH[f.opt.th] && f.opt.th !== "own") f.opt.th = "kraft";
+  if (!okOwn(f.opt.own)) { f.opt.own = null; if (f.opt.th === "own") f.opt.th = "kraft"; }
   if (!Array.isArray(f.opt.ndays)) f.opt.ndays = [1, 3, 5];
   if (!/^\d\d:\d\d$/.test(f.opt.ntime)) f.opt.ntime = "17:00";
   if (f.setup && f.setup.adductor) {
@@ -1718,10 +1831,11 @@ function finishEx(id) {
 function sheetEl() { return document.getElementById("sheet"); }
 var sheetEx = "";
 function openSheet(mode, ex) { sheetMode = mode; sheetEx = ex || ""; paintSheet(); if (!sheetEl().open) sheetEl().showModal(); sheetEl().scrollTop = 0; }
-function closeSheet() { sheetMode = null; if (sheetEl().open) sheetEl().close(); }
+function closeSheet() { sheetMode = null; cEnd(); if (sheetEl().open) sheetEl().close(); }
 function paintSheet() {
   if (!sheetMode) return;
-  sheetEl().innerHTML = sheetMode === "sum" ? sumHtml() : sheetMode === "alt" ? altHtml(sheetEx) : sheetMode === "plates" ? plateHtml(sheetEx) : planHtml();
+  sheetEl().innerHTML = sheetMode === "sum" ? sumHtml() : sheetMode === "alt" ? altHtml(sheetEx) : sheetMode === "plates" ? plateHtml(sheetEx) : sheetMode === "color" ? colorHtml() : planHtml();
+  if (sheetMode === "color") { cLoad(); cPaint(); }
 }
 function planHtml() {
   return '<div class="sh"><div class="shh"><h2>Woche und Pause</h2><button class="link" data-act="sheetx">Fertig</button></div>' +
@@ -2368,7 +2482,7 @@ function spark(vals, weeks, labs) {
     '<text x="0" y="88">' + labs[0] + '</text><text x="' + W + '" y="88" text-anchor="end">' + labs[1] + '</text></svg>';
 }
 var impAsk = false, opt = false, optAsk = "", optMsg = "", undo = null;
-var APPV = "v45"; /* bei jeder Veröffentlichung wie pages/version.txt setzen */
+var APPV = "v46"; /* bei jeder Veröffentlichung wie pages/version.txt setzen */
 /* ---------- Erfolge ---------- */
 /* Alles wird aus den Einträgen berechnet, nur erreichte Abzeichen stehen in S.ach, damit sie beim Planwechsel nicht verloren gehen. */
 function weekIdx(t) { var d = new Date(t); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7); }
@@ -2539,10 +2653,10 @@ var wT = 0, wSig = "";
 function monday(n) { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7 + n * 7).getTime(); }
 function wdata() {
   var ks = Object.keys(PLANS), g = gameStats(), p = S.plan, w = S.week;
-  if (!ks.length || !PLANS[p]) return { label: "Kraftwerk24", title: "Noch kein Plan", sub: "Tippen und Plan erstellen", goal: 0, count: 0, weekEnd: 0, streak: 0, streakEnd: 0 };
+  if (!ks.length || !PLANS[p]) return { col: thCol, label: "Kraftwerk24", title: "Noch kein Plan", sub: "Tippen und Plan erstellen", goal: 0, count: 0, weekEnd: 0, streak: 0, streakEnd: 0 };
   if (dayDone(p, w)) { var x = nextDay(p, w); p = x.p; w = x.w; }
   var n = exIds(p, w).length, c = countDone(p, w), run = c > 0 || (w === S.week && begun(p, w));
-  return { label: run ? "Angefangenes Training" : "Nächstes Training", title: PLANS[p].title, sub: run ? c + " von " + n + " Übungen fertig" : "Woche " + w + ", " + n + (n === 1 ? " Übung" : " Übungen"),
+  return { col: thCol, label: run ? "Angefangenes Training" : "Nächstes Training", title: PLANS[p].title, sub: run ? c + " von " + n + " Übungen fertig" : "Woche " + w + ", " + n + (n === 1 ? " Übung" : " Übungen"),
     goal: Math.min(7, ks.length), count: g.now, weekEnd: monday(1), streak: S.opt.game ? g.streak : 0, streakEnd: g.streak ? monday(g.lastGood + 3 - weekIdx(Date.now())) : 0 };
 }
 /* Kurz gebündelt, damit schnelles Tippen das Widget nicht bei jedem Schritt neu zeichnet */
@@ -2562,6 +2676,83 @@ function widOpts() {
   if (!plug("KwWidget")) return app ? '<h2>Widget</h2><div class="card list"><div class="optx small muted">Das Widget für den Startbildschirm gibt es ab Version 1.3 der Android-App. Installiere dafür einmal die neue APK über die alte.</div></div>' : '';
   return '<h2>Widget</h2><div class="card list"><div class="optx"><div class="small muted">Zeigt auf dem Startbildschirm dein nächstes Training, deine Woche und deine Serie.</div><button class="btn" data-act="wpin">Widget hinzufügen</button><div class="small muted" role="status">' + (wMsg || 'Oder halte eine freie Stelle auf dem Startbildschirm gedrückt und wähle Widgets.') + '</div></div></div>';
 }
+/* ---------- Google Fit über Health Connect (Android-App ab Version 1.4) ---------- */
+/* Die App schreibt nur. Gemerkt wird je Eintrag, was zuletzt übertragen wurde: { Kennung: Inhalt }. Gleiche Kennung ersetzt den alten Eintrag. */
+var HKEY = "kw24.hc", hst = null, hErr = "", hBusy = false, hMore = false;
+function hsent() { try { return JSON.parse(localStorage.getItem(HKEY)) || {}; } catch (e) { return {}; } }
+function hsave(m) { try { localStorage.setItem(HKEY, JSON.stringify(m)); } catch (e) {} }
+/* Nur abgeschlossene Trainings. Dauer aus den abgehakten Sätzen. Liegen alle Haken dicht beieinander, wurde nachgetragen: dann geschätzt aus Sätzen und Pause. */
+function hitems() {
+  var out = [], D = calData();
+  Object.keys(D).forEach(function (day) {
+    Object.keys(D[day].tr).forEach(function (k) {
+      var fin = S.fin[k]; if (!(fin > 1e12)) return;
+      var L = D[day].tr[k], ok = [], n = 0, p = k.split("|");
+      L.forEach(function (e) { e[1].forEach(function (x) { if (x.ok || x.kg != null || x.reps != null) n++; if (x.ok > 1e12) ok.push(x.ok); }); if (!e[1].length) n += 3; });
+      if (!n) return;
+      var end = ok.length ? Math.max.apply(null, ok) : fin, start = Math.min.apply(null, ok.filter(function (t) { return t > end - 4 * 36e5; }).concat([end])) - 6e4;
+      if (end - start < 10 * 6e4) start = end - Math.max(10 * 6e4, n * (40 + S.rest) * 1000);
+      out.push({ id: "kw24-t|" + k + "|" + fin, kind: "strength", start: start, end: end, title: S.names[p[0]] || (PLANS[p[0]] && PLANS[p[0]].title) || "Krafttraining",
+        notes: L.map(function (e) { var t = setsText(e[1]); return (EX[e[0]] ? EX[e[0]].name : "Eigene Übung") + (t ? ": " + t : ""); }).join("\n").slice(0, 2000) });
+    });
+  });
+  S.cardio.forEach(function (e) {
+    if (!(e.min > 0)) return;
+    var v = parseFloat(String(e.lvl || "").replace(",", ".")), kind = { run: "run", bike: "bike", recum: "bike", airbike: "bike", cross: "cross", rower: "rower" }[e.dev] || "other";
+    if (e.dev === "run") { if (!/km\/h/.test(e.lvl || "")) v = e.dist ? e.dist / e.min * 60 : 0; if (v && v < 6.5) kind = "walk"; }
+    out.push({ id: "kw24-c|" + e.t, kind: kind, start: Math.round(e.t - Math.min(e.min, 1440) * 6e4), end: e.t, title: (CARDIO[e.dev] || { name: "Cardio" }).name, notes: e.lvl || "", km: e.dist || 0 });
+  });
+  S.body.forEach(function (e) { if (e.kg) out.push({ id: "kw24-b|" + e.t, kind: "weight", end: e.t, kg: e.kg }); });
+  return out;
+}
+function hsync() {
+  var P = plug("KwHealth"); if (!P || !S.opt.hc) return Promise.resolve();
+  if (hBusy) { hMore = true; return Promise.resolve(); }
+  var m = hsent(), neu = hitems().filter(function (x) { return m[x.id] !== JSON.stringify(x); });
+  if (!neu.length) return Promise.resolve();
+  hBusy = true;
+  return P.status().then(function (st) {
+    hst = st; if (!st.granted) throw new Error("perm");
+    if (!st.weight) neu = neu.filter(function (x) { return x.kind !== "weight"; });
+    return neu.length ? P.write({ items: neu }) : null;
+  }).then(function () {
+    m = hsent(); neu.forEach(function (x) { m[x.id] = JSON.stringify(x); }); hsave(m); hErr = "";
+  }, function (e) {
+    hErr = e && e.message === "perm" ? "Die Freigabe in Health Connect fehlt. Tippe auf „Neu verbinden“." : "Die letzte Übertragung hat nicht geklappt. Die App versucht es beim nächsten Mal wieder.";
+  }).then(function () { hBusy = false; hdraw(); if (hMore) { hMore = false; return hsync(); } });
+}
+/* Einzeln gelöschte Einträge auch dort entfernen. Beim Zurücksetzen der App bleibt in Google Fit alles stehen. */
+function hdel(id, kind) {
+  var P = plug("KwHealth"), m = hsent(); if (!P || !m[id]) return;
+  P.remove({ id: id, kind: kind }).then(function () { m = hsent(); delete m[id]; hsave(m); }, function () {});
+}
+function hdraw() { if (opt) { var y = scrollY; render(); window.scrollTo(0, y); } }
+function hcheck() { var P = plug("KwHealth"); if (P) P.status().then(function (st) { var a = JSON.stringify(hst); hst = st; if (a !== JSON.stringify(st)) hdraw(); }, function () {}); }
+function hconnect() {
+  var P = plug("KwHealth"); if (!P) return;
+  hErr = "";
+  P.connect().then(function (st) {
+    hst = st;
+    if (st.granted) { S.opt.hc = 1; hsave({}); touch(); hdraw(); return hsync(); }
+    if (st.ready) hErr = "Ohne Freigabe kann die App nichts übertragen. Erscheint das Fenster nicht mehr, öffne Health Connect und erlaube dort Kraftwerk24 Trainer.";
+    hdraw();
+  }, function () { hErr = "Die Verbindung hat nicht geklappt."; hdraw(); });
+}
+setTimeout(function () { hcheck(); hsync(); }, 2500);
+document.addEventListener("visibilitychange", function () { if (document.hidden) hsync(); else hcheck(); });
+function fitOpts() {
+  var app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), st = hst || {}, err = hErr ? '<div class="small" role="status">' + esc(hErr) + '</div>' : '';
+  if (!plug("KwHealth")) return app ? '<h2>Google Fit</h2><div class="card list"><div class="optx small muted">Die Verbindung zu Google Fit gibt es ab Version 1.4 der Android-App. Installiere dafür einmal die neue APK über die alte.</div></div>' : '';
+  var h = '<h2>Google Fit</h2><div class="card list">';
+  if (hst && !st.ready) return h + '<div class="optx"><div class="small muted">' + (st.install ? 'Dafür fehlt die App Health Connect von Google, oder sie ist zu alt.' : 'Dein Handy unterstützt Health Connect leider nicht.') + '</div>' + (st.install ? '<button class="btn" data-act="hcopen">Health Connect installieren</button>' : '') + '</div></div>';
+  if (S.opt.hc && st.granted) {
+    var n = Object.keys(hsent()).length;
+    return h + sw("hc", "Trainings übertragen", "Training, Cardio und Gewicht, sobald du sie speicherst", 1) +
+      '<div class="optx"><div class="small muted">' + (n ? n + (n === 1 ? ' Eintrag' : ' Einträge') + ' übertragen.' : 'Noch nichts übertragen. Es geht los, sobald du ein Training abschließt.') + '</div>' + err +
+      '<div class="small muted">In Google Fit einmal einschalten: Profil, Zahnrad oben rechts, „Fit mit Health Connect synchronisieren“.</div><button class="btn" data-act="hcopen">Health Connect öffnen</button>' + (hErr || !st.weight ? '<button class="btn" data-act="hcon">Neu verbinden</button>' : '') + '</div></div>';
+  }
+  return h + '<div class="optx"><div class="small muted">Überträgt abgeschlossene Trainings, Cardio und dein Gewicht über Health Connect an Google Fit. Die App liest dort nichts aus.</div>' + err + '<button class="btn fill" data-act="hcon">Mit Google Fit verbinden</button></div></div>';
+}
 /* ---------- Optionen ---------- */
 function sw(k, name, sub, on) { return '<button class="item sw" role="switch" aria-checked="' + !!on + '" data-act="optsw" data-k="' + k + '"><span class="tx"><span class="exname">' + name + '</span>' + (sub ? '<span class="exline">' + sub + '</span>' : '') + '</span><i aria-hidden="true"></i></button>'; }
 var RESETS = {
@@ -2580,7 +2771,7 @@ function viewOpt() {
     sw("vib", "Vibrieren am Ende", "", o.vib) + sw("snd", "Ton am Ende", "", o.snd) +
     sw("wake", "Bildschirm bleibt an", "Solange eine Pause läuft", o.wake) + '</div>' +
     '<h2>Benachrichtigungen</h2><div class="card list">' + noteOpts() + '</div>' +
-    widOpts() + '<h2>Anzeige</h2><div class="card list">' + sw("motion", "Bewegte Bilder", "Übungen als Bewegung zeigen", !still()) + sw("big", "Größere Darstellung", "Schrift und Knöpfe etwas größer", o.big) + sw("game", "Erfolge", "Stempelkarte, Serie und Abzeichen zeigen", o.game) + '</div>' +
+    themeOpts() + fitOpts() + widOpts() + '<h2>Anzeige</h2><div class="card list">' + sw("motion", "Bewegte Bilder", "Übungen als Bewegung zeigen", !still()) + sw("big", "Größere Darstellung", "Schrift und Knöpfe etwas größer", o.big) + sw("game", "Erfolge", "Stempelkarte, Serie und Abzeichen zeigen", o.game) + '</div>' +
     '<h2>Daten sichern</h2><div class="card list"><div class="optx"><div class="small muted">Deine Daten liegen auf diesem Gerät und, wenn du angemeldet bist, in deinem Konto.</div></div>' + bakOpts() +
     '<div class="optx"><button class="btn" data-act="copy">Daten als Text kopieren</button></div><details class="mach" data-od="imp"' + (openSet.imp ? " open" : "") + '><summary class="optsum"><b>Daten wiederherstellen</b>' + CHEV + '</summary><div class="optx"><label class="btn filebtn" for="bakin">Sicherungsdatei wählen</label><input class="sr" type="file" id="bakin"><div class="small muted">Oder füge den kopierten Text ein:</div><label class="sr" for="importbox">Gesicherter Text</label><textarea id="importbox" placeholder="Gesicherten Text hier einfügen"></textarea>' +
     '<button class="del" id="impbtn" data-act="import">Daten wiederherstellen</button></div></details><div class="msg optmsg" id="msg" role="status"></div></div>' +
@@ -2651,6 +2842,8 @@ function calData() {
     });
   });
   Object.keys(S.fin).forEach(function (k) { if (!T[k] && S.fin[k] > 1e12) { T[k] = S.fin[k]; X[k] = X[k] || []; } });
+  /* Abgehakt ohne eingetragene Werte */
+  Object.keys(S.done).forEach(function (d) { var a = d.split("|"), k = a[0] + "|" + a[1]; if (T[k] && !X[k].some(function (e) { return e[0] === a[2]; })) X[k].push([a[2], [], 9e15]); });
   Object.keys(T).forEach(function (k) { at(T[k]).tr[k] = X[k].sort(function (a, b) { return a[2] - b[2]; }); });
   S.cardio.forEach(function (e) { at(e.t).c.push(e); });
   S.body.forEach(function (e) { at(e.t).b = e; });
@@ -2795,6 +2988,7 @@ setInterval(function () { var el = document.getElementById("cwatch"); if (el && 
 
 var NAV = [["train", "Training"], ["plans", "Pläne"], ["cardio", "Cardio"], ["machines", "Geräte"], ["history", "Verlauf"]];
 function render() {
+  paintTheme();
   applyProg();
   document.body.classList.toggle("big", !!S.opt.big);
   document.getElementById("app").innerHTML = '<div class="wrap">' + (opt ? viewOpt() : tab === "train" ? viewTrain() : tab === "plans" ? viewPlans() : tab === "cardio" ? viewCardio() : tab === "machines" ? viewMachines() : viewHistory()) + '</div>';
@@ -2832,7 +3026,7 @@ document.addEventListener("click", function (ev) {
   else if (a === "hv") { hv = b.dataset.k; bodyMsg = ""; bodyDel = 0; calM = 0; calD = ""; render(); window.scrollTo(0, 0); }
   else if (a === "calm" || a === "cald") { if (a === "calm") calM = Math.min(0, calM + +b.dataset.d); else calD = b.dataset.k; var cy = scrollY; render(); window.scrollTo(0, cy); }
   else if (a === "kvsave") { bodyMsg = saveBody(); render(); }
-  else if (a === "kvdel") { var bt = +b.dataset.id, by = scrollY; if (bodyDel === bt) { S.body = S.body.filter(function (e) { return e.t !== bt; }); bodyDel = 0; touch(); } else bodyDel = bt; render(); window.scrollTo(0, by); }
+  else if (a === "kvdel") { var bt = +b.dataset.id, by = scrollY; if (bodyDel === bt) { S.body = S.body.filter(function (e) { return e.t !== bt; }); hdel("kw24-b|" + bt, "weight"); bodyDel = 0; touch(); } else bodyDel = bt; render(); window.scrollTo(0, by); }
   else if (a === "swap") openSheet("alt", b.dataset.ex);
   else if (a === "swapdo") {
     var sk = S.plan + "|" + S.week, so = swapOrig(S.plan, S.week, b.dataset.ex) || b.dataset.ex, sm = S.swap[sk] = S.swap[sk] || {};
@@ -2971,11 +3165,17 @@ document.addEventListener("click", function (ev) {
   }
   else if (a === "cdel") {
     var cid = +b.dataset.id;
-    if (cdelPending === cid) { S.cardio = S.cardio.filter(function (e) { return e.t !== cid; }); cdelPending = 0; touch(); } else cdelPending = cid;
+    if (cdelPending === cid) { S.cardio = S.cardio.filter(function (e) { return e.t !== cid; }); hdel("kw24-c|" + cid, "cardio"); cdelPending = 0; touch(); } else cdelPending = cid;
     render();
   }
   else if (a === "copy") copyData();
   else if (a === "bakshare") bakShare();
+  else if (a === "hcon") hconnect();
+  else if (a === "theme") { S.opt.th = b.dataset.k; touch(); hdraw(); }
+  else if (a === "cedit") { var cb = thNow(); cDraft = { bg: cb.bg, acc: cb.acc, mus: cb.mus }; if (S.opt.own && S.opt.th !== "own") cDraft = Object.assign({}, S.opt.own); cRole = "bg"; openSheet("color"); return; }
+  else if (a === "crole") { cRole = b.dataset.k; paintSheet(); return; }
+  else if (a === "csaveown") { S.opt.own = cDraft; S.opt.th = "own"; cDraft = null; thCol = null; touch(); closeSheet(); hdraw(); }
+  else if (a === "hcopen") plug("KwHealth").open().catch(function () { hErr = "Health Connect ließ sich nicht öffnen. Du findest es in den Android-Einstellungen."; hdraw(); });
   else if (a === "wpin") {
     wSig = ""; wsend();
     plug("KwWidget").pin().then(function (r) { return r && r.ok; }, function () { return false; }).then(function (ok) {
@@ -3019,6 +3219,7 @@ function plug(n) { try { return (window.Capacitor && Capacitor.Plugins && Capaci
 function bakTime() { try { return +localStorage.getItem("kw24.bakt") || 0; } catch (e) { return 0; } }
 function hasData() { return Object.keys(S.logs).length > 0 || S.cardio.length > 0 || S.body.length > 0; }
 function bak(tag) {
+  if (!tag) hsync();
   var F = plug("Filesystem"), json = JSON.stringify(S);
   if (!F || !S.opt.bak || !hasData() || (!tag && json === bakLast)) return bakBusy;
   var d = new Date(), mon = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"), suf = "";
@@ -3113,7 +3314,7 @@ document.getElementById("timer").addEventListener("click", function (ev) {
   if (b.dataset.t === "0") { stopTimer(); return; }
   tEnd = Math.max(tEnd, Date.now()) + 30000; tLen = Math.max(tLen, Math.ceil((tEnd - Date.now()) / 1000)); runTimer();
 });
-document.getElementById("sheet").addEventListener("close", function () { sheetMode = null; });
+document.getElementById("sheet").addEventListener("close", function () { sheetMode = null; cEnd(); });
 document.addEventListener("keydown", function (ev) {
   if (ev.key !== "Enter" || !ev.target.dataset) return;
   if (ev.target.dataset.kg) { var r = document.getElementById("rp-" + ev.target.dataset.kg); if (r) r.focus(); }
