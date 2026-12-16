@@ -68,6 +68,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .weekrow .gear { margin: -8px -10px -8px 0; align-self: flex-start; }
 .weekrow .progress { margin-left: auto; }
 .item.sw { justify-content: space-between; min-height: 64px; padding: 8px 16px; }
+.ndays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.ntime { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ntime input { font: inherit; background: var(--bg); color: var(--ink); border: 1px solid var(--edge); border-radius: 0; padding: 0 12px; width: auto; min-width: 120px; min-height: 48px; text-align: center; color-scheme: dark; }
 .optsum { padding-inline: 16px; }
 .optmsg { padding: 0 16px 16px; }
 .item0 + .item0, .list > .optx + .mach, .list > .mach + .optx { border-top: 1px solid var(--line); }
@@ -948,12 +951,14 @@ var tab = "train";
 var openSet = {};
 var statusText = "lokal gespeichert";
 
-function fresh() { return { cardio: [], cstart: 0, rest: 90, week: 1, plan: "A", prog: "", custom: null, auto: null, logs: {}, done: {}, mob: {}, notes: {}, setup: {}, fin: {}, keep: {}, opt: { auto: 1, snd: 0, vib: 1, wake: 1, big: 0, game: 1 }, ach: {}, ts: 0 }; }
+function fresh() { return { cardio: [], cstart: 0, rest: 90, week: 1, plan: "A", prog: "", custom: null, auto: null, logs: {}, done: {}, mob: {}, notes: {}, setup: {}, fin: {}, keep: {}, opt: { auto: 1, snd: 0, vib: 1, wake: 1, big: 0, game: 1, npause: 1, ntrain: 0, nserie: 0, ndays: [1, 3, 5], ntime: "17:00" }, ach: {}, ts: 0 }; }
 function norm(o) {
   var f = fresh();
   if (!o || typeof o !== "object") return f;
   for (var k in f) if (o[k] !== undefined && typeof o[k] === typeof f[k]) f[k] = o[k];
   f.opt = Object.assign(fresh().opt, f.opt);
+  if (!Array.isArray(f.opt.ndays)) f.opt.ndays = [1, 3, 5];
+  if (!/^\d\d:\d\d$/.test(f.opt.ntime)) f.opt.ntime = "17:00";
   if (f.setup && f.setup.adductor) {
     f.setup.abductor = f.setup.abductor ? f.setup.abductor + " / Adductor: " + f.setup.adductor : f.setup.adductor;
     delete f.setup.adductor;
@@ -976,6 +981,7 @@ function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { statusText = "Speicher blockiert"; }
   pushRemote();
   paintStatus();
+  nplan();
 }
 
 /* Cloud-Sync über die private db des Nutzers, falls verfügbar */
@@ -2232,7 +2238,7 @@ function spark(vals, weeks) {
     '<text x="0" y="88">Woche ' + weeks[0] + '</text><text x="' + W + '" y="88" text-anchor="end">Woche ' + weeks[n - 1] + '</text></svg>';
 }
 var impAsk = false, opt = false, optAsk = "", optMsg = "", undo = null;
-var APPV = "v42"; /* bei jeder Veröffentlichung wie pages/version.txt setzen */
+var APPV = "v43"; /* bei jeder Veröffentlichung wie pages/version.txt setzen */
 /* ---------- Erfolge ---------- */
 /* Alles wird aus den Einträgen berechnet, nur erreichte Abzeichen stehen in S.ach, damit sie beim Planwechsel nicht verloren gehen. */
 function weekIdx(t) { var d = new Date(t); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7); }
@@ -2271,7 +2277,7 @@ function gameStats(q) {
   var cur = good.length && now - good[good.length - 1] <= 2 ? run : 0;
   var ks = Object.keys(PLANS), has = {}, fw = 0; tr.forEach(function (x) { has[x.k] = 1; });
   if (ks.length > 1) for (var w = 1; w <= MAXW; w++) if (ks.every(function (p) { return has[p + "|" + w]; })) fw++;
-  return { tr: tr, n: tr.length, kg: kg, rec: rec, exs: exs, streak: cur, best: best, now: wk[now] || 0, cardio: S.cardio.length, cm: Math.round(cm), mob: Object.keys(S.mob).filter(function (k) { return k !== q.skip; }).length, fw: fw };
+  return { tr: tr, n: tr.length, kg: kg, rec: rec, exs: exs, streak: cur, best: best, now: wk[now] || 0, lastGood: good.length ? good[good.length - 1] : 0, cardio: S.cardio.length, cm: Math.round(cm), mob: Object.keys(S.mob).filter(function (k) { return k !== q.skip; }).length, fw: fw };
 }
 /* [Kennung, Name, Bedingung, Wert aus gameStats, Ziel, Einheit] */
 var ACH = [
@@ -2328,6 +2334,75 @@ function sumGame(k, done, total) {
   var at = g.tr.map(function (x) { return x.k; }).indexOf(k);
   return '<div>' + stampCard(g.tr.slice(0, at + 1), true, !S.fin[k]) + '</div>' + (neu.length ? '<div><h3>' + (neu.length === 1 ? 'Neues Abzeichen' : 'Neue Abzeichen') + '</h3>' + neu.map(function (a) { return '<div class="ab"><span><b>' + a[1] + '</b><small>' + a[2] + '</small></span><span>' + ic("check") + '</span></div>'; }).join("") + '</div>' : '');
 }
+/* ---------- Benachrichtigungen ---------- */
+/* Nur in der Android-App ab Version 1.1 (Baustein LocalNotifications). Nummern: 1 Pause, 2 Test, 100-139 Training, 150 Serie. */
+var nperm = "", nsig = "", nchain = Promise.resolve(), nok = false;
+function LN() { try { return (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications) || null; } catch (e) { return null; } }
+/* Aufrufe nacheinander, damit Löschen und Planen nicht durcheinander geraten */
+function nrun(f) { var L = LN(); if (!L) return Promise.resolve(); nchain = nchain.then(function () { return f(L); }).catch(function () {}); return nchain; }
+function ninit() {
+  return nrun(function (L) {
+    return (nok ? Promise.resolve() : L.createChannel({ id: "pause", name: "Pause vorbei", description: "Wenn die Pause zwischen zwei Sätzen endet", importance: 4, visibility: 1, vibration: true }).then(function () {
+      return L.createChannel({ id: "erinnerung", name: "Erinnerungen", description: "Training und Serie", importance: 3, visibility: 1 });
+    }).catch(function () {}).then(function () { nok = true; })).then(function () { return L.checkPermissions(); }).then(function (r) { nperm = r.display; });
+  }).then(nplan);
+}
+function nask() { return nrun(function (L) { return L.requestPermissions().then(function (r) { nperm = r.display; }); }).then(function () { nsig = ""; nplan(); if (tEnd) npause(); if (opt) { var y = scrollY; render(); window.scrollTo(0, y); } }); }
+function nmsg(id, ch, t, b, at) { return { id: id, channelId: ch, title: t, body: b, autoCancel: true, schedule: { at: new Date(at).toISOString(), allowWhileIdle: true } }; }
+function ncancel(ids) { return nrun(function (L) { return L.cancel({ notifications: ids.map(function (i) { return { id: i }; }) }); }); }
+/* Pausenende: Solange die App sichtbar ist, meldet sie sich selbst. Dann wird die Nachricht kurz vorher gelöscht. */
+var npOn = false;
+function npause() {
+  if (!S.opt.npause || !LN()) return;
+  if (nperm !== "granted") {
+    var asked = false; try { asked = localStorage.getItem("kw24.nask"); localStorage.setItem("kw24.nask", "1"); } catch (e) {}
+    if (!asked && nperm !== "denied") nask();
+    return;
+  }
+  var at = tEnd, txt = tLabel.replace(/^Pause\. /, "") || "Weiter geht es.";
+  npOn = true;
+  nrun(function (L) { return at > Date.now() + 300 ? L.schedule({ notifications: [nmsg(1, "pause", "Pause vorbei", txt, at)] }) : null; });
+}
+function npauseOff() { if (npOn) { npOn = false; ncancel([1]); } }
+function weekDay(idx, d, h) { var u = new Date((idx * 7 - 3 + d) * 864e5); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), h).getTime(); }
+/* Liste der geplanten Erinnerungen. Sie reichen 4 Wochen weit und werden nach jeder Änderung neu berechnet. */
+function nlist() {
+  var L = [], o = S.opt, now = Date.now(), g = gameStats(), id = 100;
+  if (o.ntrain && PLANS[S.plan]) {
+    var p = S.plan, w = S.week; if (dayDone(p, w)) p = nextDay(p, w).p;
+    var hm = o.ntime.split(":"), last = g.n ? new Date(g.tr[g.n - 1].t).toDateString() : "", d0 = new Date();
+    for (var i = 0; i < 28; i++) {
+      var d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i, +hm[0], +hm[1]);
+      if (o.ndays.indexOf(d.getDay()) < 0 || d.getTime() <= now || d.toDateString() === last) continue;
+      L.push(nmsg(id++, "erinnerung", "Heute ist Training", "Als Nächstes: " + PLANS[p].title, d.getTime()));
+    }
+  }
+  /* Serie: Donnerstag der Woche, nach der sie enden würde */
+  if (o.nserie && g.streak >= 2) {
+    var at = weekDay(g.lastGood + 2, 3, 17), miss = 2 - (g.lastGood + 2 === weekIdx(now) ? g.now : 0);
+    if (at > now && miss > 0) L.push(nmsg(150, "erinnerung", "Deine Serie: " + weeksText(g.streak), "Noch " + (miss === 1 ? "1 Einheit" : miss + " Einheiten") + " bis Sonntag, dann geht sie weiter.", at));
+  }
+  return L;
+}
+function nplan() {
+  if (!LN() || nperm !== "granted") return;
+  var L = nlist(), sig = JSON.stringify(L); if (sig === nsig) return; nsig = sig;
+  var ids = [150]; for (var i = 100; i < 140; i++) ids.push(i);
+  ncancel(ids); if (L.length) nrun(function (P) { return P.schedule({ notifications: L }); });
+}
+document.addEventListener("visibilitychange", function () { if (!document.hidden) { if (tEnd && tEnd <= Date.now()) npauseOff(); ninit(); } });
+document.addEventListener("change", function (ev) { if (ev.target.id === "ntime" && ev.target.value) { S.opt.ntime = ev.target.value; touch(); } });
+var WD = [[1, "Mo"], [2, "Di"], [3, "Mi"], [4, "Do"], [5, "Fr"], [6, "Sa"], [0, "So"]];
+function noteOpts() {
+  var o = S.opt, app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  if (!LN()) return '<div class="optx small muted">' + (app ? 'Dafür brauchst du die neue Version der Android-App. Installiere einmal die neue APK über die alte.' : 'Benachrichtigungen gibt es nur in der Android-App.') + '</div>';
+  return (nperm === "granted" ? '' : '<div class="optx"><div class="small">' + (nperm === "denied" ? 'Android blockiert die Meldungen noch. Wenn der Knopf nichts bewirkt: Einstellungen, Apps, Kraftwerk24 Trainer, Benachrichtigungen.' : 'Die App darf noch keine Meldungen zeigen.') + '</div><button class="btn fill" data-act="optnask">Benachrichtigungen erlauben</button></div>') +
+    sw("npause", "Pause vorbei", "Auch bei ausgeschaltetem Bildschirm", o.npause) +
+    sw("ntrain", "Ans Training erinnern", "An deinen Trainingstagen", o.ntrain) +
+    (o.ntrain ? '<div class="optx"><div class="ndays" role="group" aria-label="Trainingstage">' + WD.map(function (d) { return '<button class="lvbtn" data-act="optday" data-d="' + d[0] + '" aria-pressed="' + (o.ndays.indexOf(d[0]) >= 0) + '">' + d[1] + '</button>'; }).join("") + '</div><div class="ntime"><label for="ntime">Uhrzeit</label><input type="time" id="ntime" value="' + esc(o.ntime) + '"></div></div>' : '') +
+    sw("nserie", "Serie in Gefahr", "Donnerstags, wenn sie sonst endet", o.nserie) +
+    '<div class="optx"><button class="btn" data-act="opttest">Testmeldung in 5 Sekunden</button><div class="small muted">Schalte danach den Bildschirm aus. Ton und Vibration der Meldungen stellst du in Android ein.</div></div>';
+}
 /* ---------- Optionen ---------- */
 function sw(k, name, sub, on) { return '<button class="item sw" role="switch" aria-checked="' + !!on + '" data-act="optsw" data-k="' + k + '"><span class="tx"><span class="exname">' + name + '</span>' + (sub ? '<span class="exline">' + sub + '</span>' : '') + '</span><i aria-hidden="true"></i></button>'; }
 var RESETS = {
@@ -2345,6 +2420,7 @@ function viewOpt() {
     sw("auto", "Pausenuhr", "Startet, sobald du einen Satz abhakst", o.auto) +
     sw("vib", "Vibrieren am Ende", "", o.vib) + sw("snd", "Ton am Ende", "", o.snd) +
     sw("wake", "Bildschirm bleibt an", "Solange eine Pause läuft", o.wake) + '</div>' +
+    '<h2>Benachrichtigungen</h2><div class="card list">' + noteOpts() + '</div>' +
     '<h2>Anzeige</h2><div class="card list">' + sw("motion", "Bewegte Bilder", "Übungen als Bewegung zeigen", !still()) + sw("big", "Größere Darstellung", "Schrift und Knöpfe etwas größer", o.big) + sw("game", "Erfolge", "Stempelkarte, Serie und Abzeichen zeigen", o.game) + '</div>' +
     '<h2>Daten sichern</h2><div class="card list"><div class="optx"><div class="small muted">Deine Daten liegen auf diesem Gerät und, wenn du angemeldet bist, in deinem Konto. Kopiere sie als Text, zum Beispiel vor einem Handywechsel.</div>' +
     '<button class="btn" data-act="copy">Daten kopieren</button></div><details class="mach" data-od="imp"' + (openSet.imp ? " open" : "") + '><summary class="optsum"><b>Daten wiederherstellen</b>' + CHEV + '</summary><div class="optx"><label class="sr" for="importbox">Gesicherter Text</label><textarea id="importbox" placeholder="Gesicherten Text hier einfügen"></textarea>' +
@@ -2376,7 +2452,15 @@ function optAct(a, b) {
   else if (a === "optx") { closeOpt(); y = 0; }
   else if (a === "optsw") {
     if (k === "motion") setMotion(still() ? "1" : "0");
-    else { S.opt[k] = S.opt[k] ? 0 : 1; touch(); if (S.opt[k]) { if (k === "snd") beep(); if (k === "vib") buzz(); } }
+    else { S.opt[k] = S.opt[k] ? 0 : 1; touch(); if (S.opt[k]) { if (k === "snd") beep(); if (k === "vib") buzz(); }
+      if (k === "npause" && !S.opt.npause) npauseOff();
+      if (/^n/.test(k) && S.opt[k] && LN() && nperm !== "granted") nask(); }
+  }
+  else if (a === "optnask") nask();
+  else if (a === "optday") { var dn = +b.dataset.d, di = S.opt.ndays.indexOf(dn); if (di >= 0) S.opt.ndays.splice(di, 1); else S.opt.ndays.push(dn); touch(); }
+  else if (a === "opttest") {
+    if (nperm !== "granted") nask();
+    else { nrun(function (L) { return L.schedule({ notifications: [nmsg(2, "pause", "Pause vorbei", "Das ist eine Testmeldung.", Date.now() + 5000)] }); }); b.textContent = "Kommt gleich"; setTimeout(function () { b.textContent = "Testmeldung in 5 Sekunden"; }, 6000); return; }
   }
   else if (a === "optno") optAsk = "";
   else if (a === "optreset") { if (optAsk !== k) optAsk = k; else { optAsk = ""; doReset(k); y = 0; } }
@@ -2697,11 +2781,12 @@ function runTimer() {
   clearInterval(tInt); clearTimeout(tOff); saveRest();
   var el = timerEl(); el.className = ""; el.hidden = false; document.body.classList.add("resting");
   el.innerHTML = '<div class="p"></div><div class="in"><span class="t" role="timer"></span><span class="l">' + esc(tLabel) + '</span><button data-t="30" aria-label="30 Sekunden länger">+30 s</button><button data-t="0">Weiter</button></div>';
-  tInt = setInterval(tick, 250); tick();
+  tInt = setInterval(tick, 250); tick(); npause();
 }
-function stopTimer() { clearInterval(tInt); clearTimeout(tOff); tInt = null; tEnd = 0; saveRest(); timerEl().hidden = true; document.body.classList.remove("resting"); }
+function stopTimer() { if (!document.hidden || tEnd > Date.now()) npauseOff(); clearInterval(tInt); clearTimeout(tOff); tInt = null; tEnd = 0; saveRest(); timerEl().hidden = true; document.body.classList.remove("resting"); }
 function tick() {
-  var left = Math.ceil((tEnd - Date.now()) / 1000), el = timerEl();
+  var left = Math.ceil((tEnd - Date.now()) / 1000), el = timerEl(), bg = npOn && (document.hidden || Date.now() - tEnd > 3000);
+  if (tEnd - Date.now() < 700 && !document.hidden) npauseOff();
   if (left > 0) {
     el.querySelector(".t").textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
     el.querySelector(".p").style.width = Math.min(100, left / tLen * 100) + "%";
@@ -2709,8 +2794,8 @@ function tick() {
   }
   clearInterval(tInt); tInt = null;
   el.className = "ring"; el.querySelector(".t").textContent = "Los!"; el.querySelector(".p").style.width = "0";
-  if (S.opt.vib) buzz();
-  if (S.opt.snd) beep();
+  if (S.opt.vib && !bg) buzz();
+  if (S.opt.snd && !bg) beep();
   tOff = setTimeout(stopTimer, 15000);
 }
 document.getElementById("timer").addEventListener("click", function (ev) {
@@ -2730,6 +2815,7 @@ loadLocal();
 render();
 try { var rf = JSON.parse(localStorage.getItem(FKEY)); if (rf && Date.now() - rf.t < 72e5 && rf.k === S.plan + "|" + S.week) goFocus(rf.id); } catch (e) {}
 try { var rs = JSON.parse(localStorage.getItem(RKEY)); if (rs && rs.e > Date.now()) { tEnd = rs.e; tLen = rs.n || 90; tLabel = rs.l || ""; runTimer(); } } catch (e) {}
+ninit();
 initRemote();
 </script>
 
