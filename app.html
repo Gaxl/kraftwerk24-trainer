@@ -125,10 +125,6 @@ a { color: inherit; text-underline-offset: 3px; }
 .sh { display: flex; flex-direction: column; gap: 16px; }
 .shh { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .sh h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
-.progs { display: grid; grid-template-columns: 1fr 1fr 1fr 1.7fr; gap: 8px; }
-.progs.five { grid-template-columns: repeat(6, 1fr); }
-.progs.five > * { grid-column: span 2; }
-.progs.five > :nth-child(n+4) { grid-column: span 3; }
 .opts { display: grid; gap: 8px; }
 .opts:not(.two) { gap: 0; margin-inline: -16px; border-bottom: 1px solid var(--line); }
 .opts:not(.two) .opt { border: 0; border-top: 1px solid var(--line); padding: 12px 16px; min-height: 60px; }
@@ -169,10 +165,9 @@ a { color: inherit; text-underline-offset: 3px; }
 .why { padding: 16px; display: grid; gap: 8px; }
 .why p { margin: 0; }
 .gi .link { padding: 0; }
-.levels { display: grid; grid-template-columns: auto auto auto; gap: 8px; margin-top: 8px; }
 .rests { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.progbtn, .lvbtn { min-height: 48px; border: 1px solid var(--edge); background: var(--bg); border-radius: 0; font-weight: 600; font-size: 14px; padding: 0 4px; }
-.progbtn[aria-pressed="true"], .lvbtn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.lvbtn { min-height: 48px; border: 1px solid var(--edge); background: var(--bg); border-radius: 0; font-weight: 600; font-size: 14px; padding: 0 4px; }
+.lvbtn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .progdesc { margin: 8px 0 0; }
 .wkctl { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; text-align: center; font-family: var(--font-display); font-weight: 500; font-size: 24px; }
 .wkctl button { width: 48px; height: 48px; border-radius: 0; border: 1px solid var(--edge); background: var(--bg); display: grid; place-items: center; padding: 0; }
@@ -781,80 +776,10 @@ var EX = {
 };
 
 /* Programme: 3, 4 oder 5 Trainingstage pro Woche. Pro Tag zählt tab als Beschriftung, c als Farbe (A, B, C), over überschreibt Wiederholungsziele. */
-var PROGRAMS = {
-  "3": { name: "3× Woche", sub: "Ganzkörper, z. B. Mo, Mi, Fr", days: {
-    A: { tab: "A", c: "A", title: "Training A", sub: "Brust, Rücken, Beine", ex: ["chest","vrow","legpress","legcurl","lat","lateral","abs","bicep"] },
-    B: { tab: "B", c: "B", title: "Training B", sub: "Obere Brust, Gesäß", ex: ["chestUp","vrow","thrust","lat","rfly","pallof"] },
-    C: { tab: "C", c: "C", title: "Training C", sub: "Brust, Beinrückseite", ex: ["chestC","rowC","legcurl","legext","rdl","lateral","tri","abs"] }
-  } },
-  "4": { name: "4× Woche", sub: "Oberkörper und Unterkörper, z. B. Mo, Di, Do, Fr", days: {
-    o1: { tab: "1", c: "A", title: "Oberkörper A", sub: "Schwer: Brust, Rücken, Schulter", ex: ["chest","vrow","shoulder","lat","bicep","dip"] },
-    u1: { tab: "2", c: "B", title: "Unterkörper A", sub: "Beine, Waden, Bauch", ex: ["linpress","rdl","legext","legcurl","calf","abs"] },
-    o2: { tab: "3", c: "A", title: "Oberkörper B", sub: "Volumen: Brust, Rücken, Schulter, Arme", ex: ["vchest","latcable","lateral","rdelt","preacher","tripush"] },
-    u2: { tab: "4", c: "B", title: "Unterkörper B", sub: "Gesäß, Rücken, Rumpf", ex: ["hack","thrust","adduct","backext","legcurl","torso"] }
-  } },
-  "5": { name: "5× Woche", sub: "Push, Pull, Legs, Oberkörper, Unterkörper, z. B. Mo, Di, Mi, Fr, Sa", days: {
-    push: { tab: "1", c: "A", title: "Push", sub: "Brust, Schulter, Trizeps", ex: ["chest","incline","shoulder","lateral","dip","tripush"] },
-    pull: { tab: "2", c: "B", title: "Pull", sub: "Rücken, hintere Schulter, Bizeps", ex: ["lat","vrow","tbar","rdelt","bicep","preacher"] },
-    legs: { tab: "3", c: "C", title: "Legs", sub: "Beine, Waden", ex: ["hack","rdl","legext","legcurl","calf","adduct"] },
-    up:   { tab: "4", c: "A", title: "Oberkörper leichter", sub: "Mehr Wiederholungen, weniger Gewicht", ex: ["vchest","latcable","shoulder","lateral","rfly","knees"],
-            over: { vchest: [10, 15], latcable: [10, 15], shoulder: [10, 15] } },
-    low:  { tab: "5", c: "B", title: "Unterkörper und Core", sub: "Gesäß, Rücken, Bauch", ex: ["linpress","thrust","backext","legcurl","abs","torso"],
-            over: { linpress: [10, 15], legcurl: [12, 15] } }
-  } }
-};
-/* Stufen Anfänger, Mittel, Fortgeschritten: Mittel ist der Standardplan, die anderen haben eigene Tage mit Präfix. */
-var LEVELS = {
-  a: { name: "Anfänger", desc: "Weniger Übungen, nur Maschinen, 2 Sätze mit 10–15 Wiederholungen." },
-  m: { name: "Mittel", desc: "Standardplan mit 3 Sätzen pro Übung." },
-  f: { name: "Fortgeschritten", desc: "Mehr Übungen, freie Gewichte, 4 Sätze, schwerere Grundübungen." }
-};
-function lv(k, prefix, o) {
-  var base = PROGRAMS[k].days, out = {};
-  Object.keys(base).forEach(function (bk) {
-    var b = base[bk], s = o.days[bk];
-    out[prefix + bk] = { tab: b.tab, c: b.c, title: b.title, sub: s.sub || b.sub, ex: s.ex, over: s.over || {}, sets: o.sets, reps: o.reps || null };
-  });
-  return out;
-}
-PROGRAMS["3"].levels = {
-  a: lv("3", "a:", { sets: 2, reps: [10, 15], days: {
-    A: { sub: "Brust, Rücken, Beine", ex: ["chest","vrow","legpress","lat","abs"] },
-    B: { sub: "Brust, Rücken, Schulter", ex: ["vchest","latcable","legcurl","lateral","bicep"] },
-    C: { sub: "Schulter, Rücken, Beine", ex: ["shoulder","vrow","legext","thrust","tripush"] } } }),
-  f: lv("3", "f:", { sets: 4, days: {
-    A: { sub: "Brust, Rücken, Beine schwer", ex: ["bbbench","bbrow","bbsquat","lat","lateral","szcurl","abs"], over: { bbbench: [5, 8], bbrow: [6, 10], bbsquat: [5, 8] } },
-    B: { sub: "Obere Brust, Rücken, Kreuzheben", ex: ["incline","tbar","bbdead","dbshoulder","latcable","szskull","pallof"], over: { incline: [6, 10], bbdead: [3, 6] } },
-    C: { sub: "Kurzhanteln, Beine, Rumpf", ex: ["dbincline","dbrow","hack","rdl","dblateral","dbhammer","knees"] } } })
-};
-PROGRAMS["4"].levels = {
-  a: lv("4", "a:", { sets: 2, reps: [10, 15], days: {
-    o1: { ex: ["chest","vrow","shoulder","lat","bicep"] },
-    u1: { ex: ["legpress","legcurl","legext","calf","abs"] },
-    o2: { ex: ["vchest","latcable","lateral","rdelt","tripush"] },
-    u2: { ex: ["linpress","thrust","adduct","calf","pallof"] } } }),
-  f: lv("4", "f:", { sets: 4, days: {
-    o1: { ex: ["bbbench","bbrow","bbohp","lat","dbincline","szcurl","dip"], over: { bbbench: [5, 8], bbrow: [6, 10], bbohp: [5, 8] } },
-    u1: { ex: ["bbsquat","rdl","legext","legcurl","calf","abs","backext"], over: { bbsquat: [5, 8], rdl: [5, 8] } },
-    o2: { ex: ["incline","tbar","dbshoulder","latcable","dblateral","rdelt","szskull"] },
-    u2: { ex: ["hack","bbthrust","dblunge","adduct","legcurl","calf","torso"] } } })
-};
-PROGRAMS["5"].levels = {
-  a: lv("5", "a:", { sets: 2, reps: [10, 15], days: {
-    push: { ex: ["chest","shoulder","lateral","dip","tripush"] },
-    pull: { ex: ["lat","vrow","rdelt","bicep","preacher"] },
-    legs: { ex: ["legpress","legext","legcurl","calf","adduct"] },
-    up:   { sub: "Rücken, Schulter, Rumpf", ex: ["vchest","latcable","lateral","knees","bicep"] },
-    low:  { sub: "Gesäß, Rücken, Bauch", ex: ["linpress","thrust","backext","abs","pallof"] } } }),
-  f: lv("5", "f:", { sets: 4, days: {
-    push: { ex: ["bbbench","incline","bbohp","dblateral","dip","szskull","tripush"], over: { bbbench: [5, 8], bbohp: [5, 8] } },
-    pull: { ex: ["lat","bbrow","tbar","rdelt","szcurl","dbhammer","dbrow"], over: { bbrow: [6, 10] } },
-    legs: { ex: ["bbsquat","rdl","hack","legext","legcurl","calf","adduct"], over: { bbsquat: [5, 8], rdl: [5, 8] } },
-    up:   { sub: "Kurzhanteln und Kabel", ex: ["dbbench","latcable","dbshoulder","dblateral","rfly","knees","camber"] },
-    low:  { sub: "Gesäß, Rücken, Rumpf", ex: ["linpress","bbthrust","dblunge","backext","legcurl","abs","torso"] } } })
-};
+/* Seit v40 keine fertigen Pläne mehr: nur "ziel" (aus Fragen) und "mein" (selbst gebaut), beide setzt applyProg. */
+var PROGRAMS = {};
 function setRows(n) { var r = []; for (var i = 0; i <= (n || 3); i++) r.push(i); return r; }
-var PLANS = PROGRAMS["3"].days;
+var PLANS = {};
 var cplanDel = false, planText = "", planMsg = "";
 var bld = null, bpick = null, bmsg = "";
 /* Eigener Plan: wird nur im Konto des Nutzers gespeichert (S.custom), nicht in der App ausgeliefert. */
@@ -871,10 +796,9 @@ function applyProg() {
     PROGRAMS.mein = buildCustom(S.custom);
   } else delete PROGRAMS.mein;
   if (S.auto && Array.isArray(S.auto.days) && S.auto.o && GOALS[S.auto.o.g]) PROGRAMS.ziel = buildAuto(S.auto); else { S.auto = null; delete PROGRAMS.ziel; }
-  if (S.prog === "mein" && !S.custom) { PLANS = {}; return; }
-  if (!PROGRAMS[S.prog]) S.prog = "3";
-  var pg = PROGRAMS[S.prog];
-  PLANS = (pg.levels && pg.levels[S.level]) || pg.days;
+  if (!PROGRAMS[S.prog]) S.prog = PROGRAMS.ziel ? "ziel" : PROGRAMS.mein ? "mein" : "";
+  if (!S.prog) { PLANS = {}; return; }
+  PLANS = PROGRAMS[S.prog].days;
   if (!PLANS[S.plan]) S.plan = Object.keys(PLANS)[0];
 }
 function isNum(x) { return typeof x === "number" && isFinite(x) && x >= 1 && x <= 100; }
@@ -901,19 +825,6 @@ function parseCustom(text) {
     days.push({ title: d.title.slice(0, 40), sub: typeof d.sub === "string" ? d.sub.slice(0, 80) : "", ex: d.ex.slice(), over: over, tips: tips, sets: (isNum(d.sets) && d.sets <= 4) ? Math.round(d.sets) : 3 });
   }
   return { ok: true, plan: { sub: typeof o.sub === "string" ? o.sub.slice(0, 120) : "Eigener Plan", hint: typeof o.hint === "string" ? o.hint.slice(0, 400) : "", ex: exs, days: days } };
-}
-function progsHtml() {
-  var h = '<div class="progs' + (S.auto ? ' five' : '') + '" role="group" aria-label="Trainingsprogramm">' + ["3", "4", "5"].concat(S.auto ? ["ziel"] : [], "mein").map(function (k) {
-    return '<button class="progbtn" data-act="prog" data-k="' + k + '" aria-pressed="' + (k === S.prog) + '">' + (k === "mein" ? "Mein Plan" : k === "ziel" ? "Aus Fragen" : k + "×") + '</button>';
-  }).join("") + '</div>';
-  var pr = PROGRAMS[S.prog];
-  if (pr && pr.levels) {
-    h += '<div class="levels" role="group" aria-label="Stufe">' + ["a", "m", "f"].map(function (k) {
-      return '<button class="lvbtn" data-act="lvl" data-k="' + k + '" aria-pressed="' + (k === S.level) + '">' + esc(LEVELS[k].name) + '</button>';
-    }).join("") + '</div>';
-  }
-  h += '<p class="small muted progdesc">' + (pr ? esc((S.prog === "mein" || S.prog === "ziel" ? "" : pr.name + ": ") + pr.sub + (pr.levels ? ". " + LEVELS[S.level].desc : "")) : 'Eigener, angepasster Plan. Er ist nicht Teil der App und wird nur bei dir gespeichert.') + '</p>';
-  return h;
 }
 function customCard() {
   var has = !!S.custom;
@@ -973,9 +884,14 @@ function viewBuilder() {
   h += '<div class="btns"><button class="btn fill" data-act="bsave">Plan speichern</button><button class="btn" data-act="bcancel">Abbrechen</button></div><div class="msg">' + esc(bmsg) + '</div>';
   return h;
 }
-function viewCustomEmpty() {
-  return '<div class="titlerow"><div><h1>Mein Plan</h1><div class="small muted">Noch kein eigener Plan geladen</div></div></div>' + progsHtml() + customCard() +
-    foot();
+/* Noch kein Plan: einladen, einen zu erstellen */
+function viewNoPlan() {
+  focus = null;
+  var had = Object.keys(S.logs).length;
+  return '<div><h1>Erstelle deinen Plan</h1><div class="muted">Beantworte 8 kurze Fragen, zum Beispiel zu Ziel, Tagen und Zeit. Daraus stellt die App einen Plan mit den Geräten im Studio zusammen.</div></div>' +
+    (had ? '<div class="tip">Du hast gerade keinen Plan. Deine eingetragenen Gewichte und dein Verlauf sind noch da.</div>' : '') +
+    '<button class="btn fill go" data-act="gzstart">Plan erstellen</button>' +
+    '<button class="btn" data-act="bstart">Selbst zusammenstellen</button>' + foot();
 }
 /* Bis v31 hing die Brustpresse an "chest": alte Notiz zeigen, bis eine eigene eingetragen ist. */
 function setupOf(m) { return S.setup[m] !== undefined ? S.setup[m] : (m === "vchest" && S.setup.chest) || ""; }
@@ -992,7 +908,7 @@ var tab = "train";
 var openSet = {};
 var statusText = "lokal gespeichert";
 
-function fresh() { return { cardio: [], cstart: 0, rest: 90, week: 1, plan: "A", prog: "3", level: "m", custom: null, auto: null, logs: {}, done: {}, mob: {}, notes: {}, setup: {}, fin: {}, keep: {}, ts: 0 }; }
+function fresh() { return { cardio: [], cstart: 0, rest: 90, week: 1, plan: "A", prog: "", custom: null, auto: null, logs: {}, done: {}, mob: {}, notes: {}, setup: {}, fin: {}, keep: {}, ts: 0 }; }
 function norm(o) {
   var f = fresh();
   if (!o || typeof o !== "object") return f;
@@ -1567,7 +1483,7 @@ function tabName(k) {
 }
 
 function viewTrain() {
-  if (S.prog === "mein" && !S.custom) return viewCustomEmpty();
+  if (!PLANS[S.plan]) return viewNoPlan();
   var p = S.plan, w = S.week, plan = PLANS[p], ids = plan.ex;
   if (focus === "mob") return viewMob(p, w);
   if (focus && ids.indexOf(focus) >= 0) return viewEx(focus, p, w);
@@ -1579,7 +1495,6 @@ function viewTrain() {
       return '<button class="pp' + (f ? ' fin' : '') + '" data-p="' + k + '" data-c="' + PLANS[k].c + '" data-act="plan" aria-pressed="' + (k === p) + '" aria-label="' + esc(PLANS[k].title) + (f ? ', erledigt' : '') + '">' + esc(tabName(k)) + (f ? ic("check") : '') + '</button>';
     }).join("") + '</div><button class="wkbtn" data-act="sheet" aria-label="Woche ' + w + ', Woche und Pause ändern">Woche ' + w + ic("tune") + '</button></div>';
   h += '<div><h1>' + esc(plan.title) + '</h1><div class="muted">' + (plan.sub ? esc(plan.sub) : '') + '</div></div>';
-  if (!S.ts) h += '<section class="card backup"><h2>Passt der Plan für dich?</h2><div class="small muted">Eingestellt ist ein Standardplan mit 3 Trainings pro Woche. Beantworte ein paar Fragen, dann bekommst du einen Plan, der zu dir passt.</div><div class="btns eq"><button class="btn fill" data-act="gzstart">Fragen starten</button><button class="btn" data-act="planok">Passt so</button></div></section>';
   var pr = PROGRAMS[S.prog];
   if (pr && pr.hint) h += '<details class="tip" data-od="hint"' + (openSet.hint ? " open" : "") + '><summary>Wichtig für diesen Plan' + CHEV + '</summary><p>' + esc(pr.hint) + '</p></details>';
   var mobOn = !!S.mob[p + "|" + w], rows = workRows(p), fresh0 = !on && !mobOn, next = ready || fresh0 ? null : nextEx(p, w, null);
@@ -2169,9 +2084,9 @@ function viewQuestion() {
       return '<button class="opt" data-act="gzset" data-v="' + x[0] + '" aria-pressed="' + on + '"><b>' + esc(x[1]) + '</b>' + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</button>';
     }).join("") + '</div>') + (q.note ? '<p class="small muted">' + esc(q.note) + '</p>' : '') +
     (q.multi || has ? '<div class="cta"><button class="btn fill go" data-act="gznext">' + (gz.ret ? 'Übernehmen' : gz.step === NQ - 1 || gz.step === QS.length - 1 ? 'Plan erstellen' : has ? 'Weiter' : 'Überspringen') + '</button>' + (gz.step === NQ - 1 && !gz.ret ? '<button class="btn" data-act="gzfine">Erst noch genauer einstellen</button>' : '') + '</div>' : '') +
-    (first ? '<details class="mach" data-od="ready"' + (openSet.ready ? " open" : "") + '><summary><b>Lieber einen anderen Plan?</b>' + CHEV + '</summary><div class="inner others">' + otherPlans() + '</div></details>' : '');
+    (first ? '<details class="mach" data-od="ready"' + (openSet.ready ? " open" : "") + '><summary><b>' + (S.custom ? 'Mein Plan' : 'Lieber selbst zusammenstellen?') + '</b>' + CHEV + '</summary><div class="inner others">' + otherPlans() + '</div></details>' : '');
 }
-function otherPlans() { return progsHtml() + (S.prog === "mein" ? customCard() : ""); }
+function otherPlans() { return customCard(); }
 function viewPlans() {
   if (bld) return viewBuilder();
   if (gz && gz.auto && S.auto) gz = null;
@@ -2184,7 +2099,8 @@ function viewPlans() {
       return '<div class="item pd"><span class="tx"><span class="exname">Tag ' + (i + 1) + ': ' + esc(days[k].title) + '</span><span class="exline">' + days[k].ex.map(function (id) { return esc(EX[id].name); }).join(", ") + '</span></span></div>';
     }).join("") + (a.cardio.length ? '<div class="item pd"><span class="tx"><span class="exname">Ausdauer pro Woche</span><span class="exline">' + a.cardio.map(function (c) { return esc(cardioLine(c, S.week)); }).join("<br>") + '</span></span></div>' : '') + '</div>' +
     '<div class="btns eq"><button class="btn" data-act="gzedit">Übungen tauschen</button><button class="btn" data-act="gzstart">Fragen neu beantworten</button></div>' +
-    '<h2>Andere Pläne</h2>' + otherPlans();
+    (S.custom ? '<section class="card backup"><h2>Mein Plan</h2><div class="small muted">' + esc(PROGRAMS.mein.sub) + '</div>' + (on ? '<button class="btn" data-act="prog" data-k="mein">Mein Plan benutzen</button>' : '<div class="small">Wird gerade benutzt.</div>') + '</section>' : '') +
+    '<details class="mach" data-od="own"' + (openSet.own ? " open" : "") + '><summary><b>' + (S.custom ? 'Mein Plan bearbeiten' : 'Plan selbst zusammenstellen') + '</b>' + CHEV + '</summary><div class="inner others">' + otherPlans() + '</div></details>';
 }
 function cardioLine(c, w) { var x = cardioNow(c, w); return CARDIO[c.dev].name + (c.kind === "i" ? ", Intervalle, " : ", locker, ") + x.min + " Min"; }
 function cardioWhen(c) { return c.opt ? "Freiwillig, an einem freien Tag" : c.own ? "An einem eigenen Tag" : "Direkt nach dem Krafttraining"; }
@@ -2212,7 +2128,7 @@ function viewGoal() {
     });
     if (pl.cardio.length) h += '<h2>Ausdauer pro Woche</h2><div class="card list">' + pl.cardio.map(function (c) { return '<div class="item gi"><span class="th">' + ic("cardio") + '</span><span class="tx"><span class="exname">' + esc(cardioLine(c, S.week)) + '</span><span class="exline">' + cardioWhen(c) + '</span></span></div>'; }).join("") + '</div>';
     if (!gz.edit) h += '<h2>Deine Antworten</h2><div class="card list">' + QS.map(function (q, i) { return '<button class="item pd" data-act="gzq" data-i="' + i + '"><span class="tx"><span class="exline">' + esc(q.name) + '</span><span class="exname">' + esc(answer(q, o)) + '</span></span><span class="link">Ändern</span></button>'; }).join("") + '</div>';
-    h += '<p class="small muted">Deine anderen Pläne und alle eingetragenen Gewichte bleiben erhalten.</p>';
+    h += '<p class="small muted">' + (S.custom ? '„Mein Plan“ und alle' : 'Alle') + ' eingetragenen Gewichte bleiben erhalten.</p>';
   return h + '<div class="cta"><button class="btn fill go" data-act="gzsave">' + (gz.edit ? 'Änderungen speichern' : 'Plan übernehmen') + '</button></div>';
 }
 /* Wochenziel Ausdauer: erledigt ist, was in dieser Kalenderwoche im Tab Cardio gespeichert wurde */
@@ -2279,7 +2195,7 @@ function viewHistory() {
   var list = Object.keys(S.logs).filter(function (id) { return EX[id]; }).map(function (id) { return { id: id, es: entries(id) }; }).filter(function (x) { return x.es.length; });
   if (!list.length) h += '<div class="card empty"><span>Nach deinem ersten abgehakten Satz siehst du hier, wie sich deine Gewichte entwickeln.</span><button class="btn fill" data-act="tab" data-t="train">Zum Training</button></div>';
   else {
-    h += '<div class="stats"><div class="stat"><b>' + ks.filter(function (k) { return dayDone(k, S.week); }).length + '/' + ks.length + '</b>in Woche ' + S.week + '</div><div class="stat"><b>' + Object.keys(ds).length + '</b>Trainings</div><div class="stat"><b>' + list.length + '</b>Übungen</div></div>';
+    h += '<div class="stats"><div class="stat"><b>' + (ks.length ? ks.filter(function (k) { return dayDone(k, S.week); }).length + '/' + ks.length : '–') + '</b>' + (ks.length ? 'in Woche ' + S.week : 'kein Plan') + '</div><div class="stat"><b>' + Object.keys(ds).length + '</b>Trainings</div><div class="stat"><b>' + list.length + '</b>Übungen</div></div>';
     list.forEach(function (x) { var l = x.es[x.es.length - 1]; x.o = l.w * 1e13 + l.t; });
     list.sort(function (a, b) { return b.o - a.o; }).forEach(function (x) {
       var kg = x.es.some(function (e) { return topOf(e.sets) != null; }), es = x.es.filter(function (e) { return !kg || topOf(e.sets) != null; });
@@ -2392,7 +2308,6 @@ document.addEventListener("click", function (ev) {
   }
   else if (a === "sheet") openSheet("plan");
   else if (a === "sheetx") closeSheet();
-  else if (a === "planok") { touch(); render(); }
   else if (a === "sum") openSheet("sum");
   else if (a === "finish") {
     var nd = nextDay(S.plan, S.week);
@@ -2442,14 +2357,13 @@ document.addEventListener("click", function (ev) {
     var ta = document.getElementById("planbox"), rp = parseCustom(ta ? ta.value : planText);
     planText = ta ? ta.value : planText;
     if (!rp.ok) { planMsg = rp.msg; render(); return; }
-    S.custom = rp.plan; S.prog = "mein"; S.plan = "m1"; planText = ""; planMsg = "Plan geladen."; cplanDel = false; closeSheet();
+    S.custom = rp.plan; S.prog = "mein"; S.plan = "m1"; planText = ""; planMsg = ""; tab = "train"; cplanDel = false; closeSheet();
     resetOpen(); touch(); render(); window.scrollTo(0, 0);
   }
   else if (a === "delplan") {
-    if (cplanDel) { S.custom = null; S.prog = "3"; S.plan = "A"; cplanDel = false; planMsg = ""; touch(); } else cplanDel = true;
+    if (cplanDel) { S.custom = null; S.prog = ""; cplanDel = false; planMsg = ""; touch(); } else cplanDel = true;
     render();
   }
-  else if (a === "lvl") { S.level = b.dataset.k; applyProg(); S.plan = Object.keys(PLANS)[0]; resetOpen(); touch(); render(); }
   else if (a === "bstart") {
     closeSheet(); if (focus) leaveFocus(); tab = "plans";
     var cu = S.custom;
@@ -2484,7 +2398,7 @@ document.addEventListener("click", function (ev) {
     var pl = { sub: bld.sub, hint: bld.hint, ex: used, days: bld.days.map(function (d) { return { title: d.title || "Tag", sub: d.sub || "", ex: d.ex, over: d.over, tips: d.tips, sets: d.sets || 3 }; }) };
     var pr2 = parseCustom(JSON.stringify(pl));
     if (!pr2.ok) { bmsg = pr2.msg; render(); return; }
-    S.custom = pr2.plan; S.prog = "mein"; S.plan = "m1"; bld = null; bpick = null; planMsg = "Plan gespeichert."; resetOpen(); touch(); render(); window.scrollTo(0, 0);
+    S.custom = pr2.plan; S.prog = "mein"; S.plan = "m1"; bld = null; bpick = null; planMsg = ""; tab = "train"; resetOpen(); touch(); render(); window.scrollTo(0, 0);
   }
   else if (a === "copyplan") {
     var ptxt = JSON.stringify(S.custom);
