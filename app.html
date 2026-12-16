@@ -389,6 +389,12 @@ var MOBILITY = [
 
 /* Anleitungen pro Übung (Schritte in Reihenfolge). */
 var HOW = {
+  dbfly: [
+    "Flach auf die Bank legen, Füße fest am Boden. Leichte Kurzhanteln nehmen, deutlich leichter als beim Bankdrücken.",
+    "Arme über der Brust nach oben, Handflächen zueinander, Ellbogen leicht gebeugt. Diesen Winkel die ganze Zeit halten.",
+    "Arme langsam im Bogen zur Seite senken, bis du eine leichte Dehnung in der Brust spürst, höchstens bis auf Schulterhöhe.",
+    "Im gleichen Bogen wieder nach oben führen, als würdest du einen Baum umarmen."
+  ],
   chest: [
     "Sitz so einstellen, dass die Griffe auf Höhe der Brustmitte sind.",
     "Rücken an die Lehne, Schulterblätter nach hinten und unten ziehen, Füße fest auf den Boden.",
@@ -1778,7 +1784,7 @@ function machList() {
    POOL: Übung -> [Bewegung, Art, ab Stufe, Eignung 1-5, belastet]. Art: m Maschine, k Kabel, s Smith Machine, f Kurzhantel, b Langhantel/SZ, o Funktionell.
    belastet: k Knie, r unterer Rücken, s Schulter. Neue Übungen hier eintragen, dann kann der Zielplan sie auswählen. */
 var POOL = {
-  chest: ["hpush","m",1,5,""], platepress: ["hpush","m",1,3,""], dbbench: ["hpush","f",1,4,""], bbbench: ["hpush","b",2,4,"s"], smbench: ["hpush","s",2,2,"s"], bbdecline: ["hpush","b",3,1,"s"],
+  chest: ["hpush","m",1,5,""], platepress: ["hpush","m",1,3,""], dbbench: ["hpush","f",1,4,""], bbbench: ["hpush","b",2,4,"s"], smbench: ["hpush","s",2,2,"s"], bbdecline: ["hpush","b",3,1,"s"], dbfly: ["hpush","f",1,2.4,"s"],
   dbincline: ["ipush","f",1,4,""], incline: ["ipush","b",2,4,"s"], smincline: ["ipush","s",1,3,"s"],
   shoulder: ["vpush","m",1,5,"s"], dbshoulder: ["vpush","f",1,4,"s"], bbohp: ["vpush","b",2,3,"sr"], kbpress: ["vpush","o",2,2,"s"],
   vrow: ["hpull","m",1,5,""], tbar: ["hpull","m",1,3,""], dbrow: ["hpull","f",1,4,""], bbrow: ["hpull","b",2,4,"r"], smrow: ["hpull","s",2,2,"r"], kbrow: ["hpull","o",1,1,"r"],
@@ -1839,6 +1845,7 @@ var DAYS = {
   rb: ["Rücken und Bizeps", "vpull hpull bi rear hpull vpull bi"],
   sb: ["Schultern und Bauch", "vpush side core rear rot side core"],
   arm: ["Arme und Bauch", "bi tri core bi tri rot bi tri"],
+  hip: ["Gesäß und Rumpf", "glute hinge core add rot glute hinge core"],
   low: ["Unterkörper und Rumpf", "glute squat kneeflex rot calf core add kneeext"]
 };
 /* Aufteilung je Zahl der Krafttage. auto ist die Vorgabe. */
@@ -1870,17 +1877,39 @@ function daysOf(o) {
   if (o.k > 2 && p[0] > 2 && p[1] < 2) return [p[0] - 1, p[1] + 1];
   return p;
 }
-function splitOf(o) { var d = daysOf(o)[0], S0 = SPLITS[o.s] || SPLITS.auto; return S0[d] || SPLITS.auto[d]; }
+/* Gruppe g aus PRIO ist raus: Regler auf „Weglassen“ oder alle Übungen dafür auf „Nie“ */
+function offGroup(o, g) { return !o.p[g] || !PRIO[g][1].some(function (p) { return rank(p, o, {}, []).length; }); }
+/* Welche Gruppen ein Tag braucht, damit er seinen Namen verdient. need: alle, any: mindestens eine. Die erste in need ist die Hauptgruppe. */
+var DAYNEED = { la: [4], lb: [4], legs: [4], low: [4, 6], hip: [5, 6], pull: [1], bt: [0, 3], rb: [1, 3], sb: [2, 6], arm: [3, 6] };
+var DAYANY = { push: [0, 2], ua: [0, 1, 2], ub: [0, 1, 2], up: [0, 1, 2] };
+function splitOf(o) {
+  var d = daysOf(o)[0], S0 = SPLITS[o.s] || SPLITS.auto, L = (S0[d] || SPLITS.auto[d]).slice(), off = PRIO.map(function (g, i) { return offGroup(o, i); });
+  function fits(k) { return DAYNEED[k] ? !off[DAYNEED[k][0]] : DAYANY[k] ? DAYANY[k].some(function (g) { return !off[g]; }) : true; }
+  /* Tage, deren Hauptgruppe raus ist, durch passende ersetzen: kein Beintag ohne Beine */
+  return L.map(function (k, i) {
+    if (fits(k)) return k;
+    var c = (DAYNEED[k] && DAYNEED[k][0] === 4 ? ["hip", "up", "arm", "sb", "pull", "push", "rb", "bt"] : ["up", "la", "sb", "pull", "push", "lb", "arm", "hip"]).filter(fits);
+    var r = c.filter(function (x) { return L.indexOf(x) < 0; })[0] || c[i % Math.max(1, c.length)] || k;
+    L[i] = r; return r;
+  });
+}
 function restOf(o) { return o.r || GOALS[o.g].rest; }
 var PATNAME = { hpush: "Brust", ipush: "Obere Brust", vpush: "Schulter", hpull: "Rücken", vpull: "Rücken", squat: "Beine", hinge: "Beinrückseite", glute: "Gesäß", kneeext: "Beine", kneeflex: "Beinrückseite", calf: "Waden", add: "Hüfte", side: "Schulter", rear: "Hintere Schulter", bi: "Bizeps", tri: "Trizeps", core: "Bauch", rot: "Rumpf", cond: "Kondition" };
 var LVN = { a: 1, m: 2, f: 3 };
 
 /* Alle passenden Übungen zu einer Bewegung, beste zuerst. used: wie oft schon in dieser Woche, day: schon an diesem Tag */
+/* Konditionsübungen, die vor allem Beine (4) oder Hüfte (5) fordern */
+var CONDGRP = { sled: 4, wball: 4, kbswing: 5 };
+/* Fast gleiche Übungen: aus jeder Gruppe höchstens eine pro Tag, außer beide sind auf „Gern“ */
+var TWINS = ["chest platepress dbbench bbbench smbench bbdecline", "incline dbincline smincline", "shoulder dbshoulder bbohp kbpress", "vrow tbar", "bbrow smrow", "dbrow kbrow", "lat latcable",
+  "legpress linpress", "hack bbsquat smsquat", "dbgoblet kbgoblet sbsquat", "dblunge smlunge", "rdl bbdead", "thrust bbthrust", "lateral dblateral", "rdelt rfly dbrdelt", "bicep preacher camber", "dbcurl szcurl", "dbtri szskull", "torso rtwist"];
+var TWIN = {}; TWINS.forEach(function (t, i) { t.split(" ").forEach(function (id) { TWIN[id] = i + 1; }); });
+function isTwin(a, b) { return a !== b && !!TWIN[a] && TWIN[a] === TWIN[b]; }
 function rank(pat, o, used, day) {
   var pen = [0.2, 1.2, 2.2, 3.4, 4.6][o.v];
   return Object.keys(POOL).filter(function (id) {
     var q = POOL[id], like = o.y.indexOf(id) >= 0;
-    return EX[id] && q[0] === pat && day.indexOf(id) < 0 && o.z.indexOf(id) < 0 && !strains(id, o.a) &&
+    return EX[id] && q[0] === pat && (like || pat !== "cond" || !CONDGRP[id] || !offGroup(o, CONDGRP[id])) && day.indexOf(id) < 0 && (like || !day.some(function (x) { return isTwin(x, id); })) && o.z.indexOf(id) < 0 && !strains(id, o.a) &&
       (like || (q[2] <= LVN[o.l] && !(!o.e && "fbo".indexOf(q[1]) >= 0 && !(pat === "cond" && o.x.indexOf("kondi") >= 0))));
   }).map(function (id) {
     var q = POOL[id], s = q[3] - pen * (used[id] || 0);
@@ -1913,6 +1942,7 @@ function goalReps(id, o) {
   if (e.per === "Meter" || pat === "cond") return null;
   if (o.l === "a" && o.g === "kraft") r = COMP[pat] ? [8, 10] : [10, 12];
   else if (o.l === "a" && COMP[pat] && r[0] < 10) r = [10, 15];
+  if (id === "dbfly") return o.w > 0 ? [12, 20] : [10, 15];
   if (o.g === "muskel" && o.l === "f" && COMP[pat] && e.lo < 8) r = [6, 10];
   if ((pat === "side" || pat === "rear") && r[1] < 15) r = [12, 15];
   /* Regler Schwere: verschiebt den Bereich. Anfänger bleiben bei mindestens 8 Wiederholungen. */
@@ -1951,15 +1981,15 @@ function makePlan(o) {
         if (!big || top.filter(function (p) { return grp(p) === k; }).length > 1) { var m = pats[at]; pats[at] = pats[i]; pats[i] = m; return; }
       }
     });
-    /* Reicht die Vorlage nicht, kommen zweite Übungen dazu, abgewählte Gruppen nur im Notfall */
+    /* Reicht die Vorlage nicht, kommen zweite Übungen dazu, abgewählte Gruppen nur im Notfall (unter 3 Übungen) */
     var T1 = T[1].split(" "), rest = (whole ? ["rear", "add"] : ["core", "rot"]).concat(T1, T1), on = function (p) { return prioOf(o, p) > 0; };
-    pats.concat(rest.filter(on), PRIO.reduce(function (a, g) { return a.concat(g[1]); }, []).filter(on), rest).forEach(function (p) {
-      if (slots.length >= n) return;
+    var own = pats.concat(rest.filter(on), PRIO.reduce(function (a, g) { return a.concat(g[1]); }, []).filter(on));
+    own.concat(rest).forEach(function (p, i) {
+      if (slots.length >= (i < own.length ? n : 3)) return;
       var id = rank(p, o, used, ids)[0];
       if (id) { slots.push({ p: p, id: id }); ids.push(id); used[id] = (used[id] || 0) + 1; }
     });
-    var t = T[0]; if (names[t]) t = t + " " + (names[t] + 1); names[T[0]] = (names[T[0]] || 0) + 1;
-    return { title: t, slots: slots, sets: setsOf(o), pats: T[1].split(" ") };
+    return { key: key, slots: slots, sets: setsOf(o), pats: T[1].split(" ") };
   });
   /* Lieblingsübungen, die noch fehlen: an einem passenden Tag gegen eine Übung tauschen, die kein Liebling ist */
   o.y.forEach(function (id) {
@@ -1971,6 +2001,8 @@ function makePlan(o) {
         if (o.y.indexOf(s.id) >= 0) return;
         var dup = d.slots.filter(function (x) { return x.p === s.p; }).length > 1;
         var c = s.p === p ? 10 : d.pats.indexOf(p) >= 0 ? (COMP[s.p] && !dup ? 1 : 5) : p === "cond" ? (COMP[s.p] ? 0 : 4) : 0;
+        /* Steht an dem Tag schon eine fast gleiche Übung, dann genau diese ersetzen */
+        if (isTwin(s.id, id)) c = 12; else if (d.slots.some(function (x) { return isTwin(x.id, id); })) c = c / 10;
         if (c) c += j / 10 - liked;
         if (c && (!best || c > best[0])) best = [c, d, j];
       });
@@ -1981,8 +2013,15 @@ function makePlan(o) {
     /* Große Übungen zuerst, Rumpf und Kondition am Ende */
     var ord = function (s) { return s.p === "cond" ? 3 : s.p === "core" || s.p === "rot" ? 2 : COMP[s.p] ? 0 : 1; };
     d.slots = d.slots.map(function (s, i) { return [s, i]; }).sort(function (a, b) { return ord(a[0]) - ord(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; });
-    delete d.pats;
+    /* Name muss zum Inhalt passen: fehlt eine genannte Gruppe, heißt der Tag nach den zwei häufigsten */
+    var cnt = PRIO.map(function (g, i) { return [g[0], d.slots.filter(function (s) { return g[1].indexOf(s.p) >= 0; }).length, i]; }), t = DAYS[d.key][0], need = DAYNEED[d.key];
+    var top = cnt.filter(function (c) { return c[1]; }).sort(function (a, b) { return b[1] - a[1] || a[2] - b[2]; }).slice(0, 2).map(function (c) { return c[0] === "Gesäß und Hüfte" ? "Gesäß" : c[0] === "Bauch und Rumpf" ? "Bauch" : c[0]; });
+    if (need ? need.some(function (g) { return !cnt[g][1]; }) : DAYANY[d.key] && !DAYANY[d.key].some(function (g) { return cnt[g][1]; })) t = top.join(" und ");
+    else if (d.key[0] === "f" && !cnt[4][1] && !cnt[5][1]) t = t.replace("Ganzkörper", "Oberkörper");
+    d.title = t;
+    delete d.pats; delete d.key;
   });
+  days.forEach(function (d) { var t = d.title, k = names[t] = (names[t] || 0) + 1; if (k > 1) d.title = t + " " + k; });
   return { o: o, days: days, cardio: makeCardio(o, sp) };
 }
 /* Ausdauer: Gerät nach Ziel, Stufe und Beschwerden. kind: z locker, i Intervalle. own: eigener Tag, sonst nach dem Krafttraining */
@@ -2161,7 +2200,7 @@ function viewGoal() {
     var pl = gz.plan, G = GOALS[o.g], prev = buildAuto(Object.assign({}, pl, { gen: 0 })).days;
     h += '<div><h1>' + esc(G.name) + '</h1><div class="muted">' + o.n + '× pro Woche, etwa ' + o.t + ' Minuten: ' + pl.days.length + '× Kraft' + (daysOf(o)[1] ? ', ' + daysOf(o)[1] + '× Ausdauer' : '') + '</div></div><section class="card why"><b>Warum dieser Plan?</b><p>' + esc(!o.k && G.after ? G.why2 : G.why) + '</p>' + (o.s === "mg" ? '<p>Bei dieser Aufteilung kommt jede Muskelgruppe meist nur einmal pro Woche dran. Für Anfänger ist Ganzkörper oft besser.</p>' : '') +
       (o.f.length ? '<p>Schwerpunkt: ' + esc(o.f.map(function (f) { return FOCUS[f][0]; }).join(" und ")) + '.</p>' : '') + ((o.c || []).length ? '<p>Ausdauer am liebsten: ' + esc(o.c.map(function (f) { return CARDIO[f].name; }).join(", ")) + '.</p>' : '') + (o.a.length ? '<p>Geschont: ' + esc(o.a.map(function (f) { return AVOID[f]; }).join(", ")) + '.</p>' : '') +
-      (o.w ? '<p>Gewicht: ' + esc(slText(QS.filter(function (q) { return q.k === "w"; })[0].sl[0], o).toLowerCase()) + '. Es gelten die Wiederholungen, die unten bei den Übungen stehen.</p>' : '') + likeNote(pl) + '<p class="small muted">Sätze pro Woche: ' + weekSets(pl).map(function (x) { return esc(x[0]) + ' ' + x[1]; }).join(' · ') + '</p></section>';
+      (o.w ? '<p>Gewicht: ' + esc(slText(QS.filter(function (q) { return q.k === "w"; })[0].sl[0], o).toLowerCase()) + '. Es gelten die Wiederholungen, die unten bei den Übungen stehen.</p>' : '') + (PRIO.some(function (g, i) { return offGroup(o, i); }) ? '<p>Ohne: ' + esc(PRIO.filter(function (g, i) { return offGroup(o, i); }).map(function (g) { return g[0]; }).join(', ')) + '.</p>' : '') + likeNote(pl) + '<p class="small muted">Sätze pro Woche: ' + weekSets(pl).map(function (x) { return esc(x[0]) + ' ' + x[1]; }).join(' · ') + '</p></section>';
     if (!gz.edit) h += '<div class="btns eq"><button class="btn" data-act="gzmix">Andere Auswahl</button><button class="btn" data-act="gzfine">Feinschliff</button></div>';
     pl.days.forEach(function (d, i) {
       var D = prev["g0d" + (i + 1)];
