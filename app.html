@@ -159,6 +159,15 @@ a { color: inherit; text-underline-offset: 3px; }
 .why { padding: 16px; display: grid; gap: 8px; }
 .why p { margin: 0; }
 .gi .link { padding: 0; }
+.chat { display: flex; flex-direction: column; gap: 12px; }
+.chat:empty { display: none; }
+.cb { align-self: flex-start; max-width: 88%; padding: 12px 16px; border-radius: 16px 16px 16px 4px; background: var(--surface); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cb.me { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.chat p { margin: 0; }
+.clist { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.chatin { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.chatin textarea { min-height: 64px; resize: none; }
+.alink { display: grid; place-items: center; text-decoration: none; color: inherit; }
 .levels { display: grid; grid-template-columns: auto auto auto; gap: 8px; margin-top: 8px; }
 .rests { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .progbtn, .lvbtn { min-height: 48px; border: 2px solid var(--line); background: var(--bg); border-radius: 12px; font-weight: 600; font-size: 14px; padding: 0 4px; }
@@ -840,6 +849,14 @@ function applyProg() {
   if (!PROGRAMS[S.prog]) S.prog = "3";
   var pg = PROGRAMS[S.prog];
   PLANS = (pg.levels && pg.levels[S.level]) || pg.days;
+  /* Änderungen aus dem Chat an festen Plänen: Kopie, damit das Original erhalten bleibt */
+  if (Object.keys(PLANS).some(function (k) { return S.tweaks[k]; })) {
+    var base = PLANS; PLANS = {};
+    Object.keys(base).forEach(function (k) {
+      var w = S.tweaks[k], ok = w && Array.isArray(w.ex) && w.ex.length && w.ex.every(function (id) { return EX[id]; });
+      PLANS[k] = ok ? Object.assign({}, base[k], { ex: w.ex, over: w.over || {}, sets: w.sets || 3 }) : base[k];
+    });
+  }
   if (!PLANS[S.plan]) S.plan = Object.keys(PLANS)[0];
 }
 function isNum(x) { return typeof x === "number" && isFinite(x) && x >= 1 && x <= 100; }
@@ -957,7 +974,7 @@ var tab = "train";
 var openSet = {};
 var statusText = "lokal gespeichert";
 
-function fresh() { return { cardio: [], cstart: 0, rest: 90, week: 1, plan: "A", prog: "3", level: "m", custom: null, auto: null, logs: {}, done: {}, mob: {}, notes: {}, setup: {}, fin: {}, keep: {}, ts: 0 }; }
+function fresh() { return { cardio: [], cstart: 0, rest: 90, week: 1, plan: "A", prog: "3", level: "m", custom: null, auto: null, tweaks: {}, logs: {}, done: {}, mob: {}, notes: {}, setup: {}, fin: {}, keep: {}, ts: 0 }; }
 function norm(o) {
   var f = fresh();
   if (!o || typeof o !== "object") return f;
@@ -1875,7 +1892,7 @@ function buildAuto(a) {
     var ex = [], over = {}, tips = {}, mus = [];
     d.slots.forEach(function (s) {
       if (!EX[s.id] || !POOL[s.id] || ex.indexOf(s.id) >= 0) return;
-      var r = goalReps(s.id, a.o); ex.push(s.id); if (r) over[s.id] = r;
+      var r = s.r || goalReps(s.id, a.o); ex.push(s.id); if (r) over[s.id] = r;
       if (mus.indexOf(PATNAME[s.p]) < 0) mus.push(PATNAME[s.p]);
       if (a.o.a.indexOf("k") >= 0 && POOL[s.id][0] === "squat") tips[s.id] = "Nur so tief beugen, wie es ohne Schmerzen geht.";
       if (a.o.a.indexOf("s") >= 0 && (s.p === "side" || s.p === "hpush" || s.p === "ipush")) tips[s.id] = "Leicht anfangen und nur so weit bewegen, wie die Schulter nicht schmerzt.";
@@ -1909,7 +1926,7 @@ var QS = [
   { k: "c", name: "Ausdauergeräte", q: "Welche Ausdauergeräte magst du?", sub: "Wähle beliebig viele oder überspringe die Frage.", none: "Egal", multi: 1, list: [] },
   { k: "a", name: "Schonen", q: "Musst du etwas schonen?", sub: "Belastende Übungen lässt die App dann weg.", none: "Nichts", multi: 1, list: Object.keys(AVOID).map(function (k) { return [k, AVOID[k]]; }), note: "Das ersetzt keinen ärztlichen Rat. Lass anhaltende Schmerzen abklären." }
 ];
-function gzNew(auto) { QS[6].list = Object.keys(CARDIO).map(function (k) { return [k, CARDIO[k].name]; }); gz = { step: 0, o: Object.assign({ g: null, n: null, t: null, l: null, e: null, f: [], c: [], a: [] }, S.auto ? clone(S.auto.o) : {}), plan: null, edit: false, auto: auto }; }
+function gzNew(auto) { gz = { step: 0, o: Object.assign({ g: null, n: null, t: null, l: null, e: null, f: [], c: [], a: [] }, S.auto ? clone(S.auto.o) : {}), plan: null, edit: false, auto: auto }; }
 /* Plan nur neu berechnen, wenn sich eine Antwort geändert hat, sonst gingen getauschte Übungen verloren */
 function gzResult() { gz.step = QS.length; gz.ret = false; if (!gz.plan || JSON.stringify(gz.plan.o) !== JSON.stringify(gz.o)) gz.plan = makePlan(clone(gz.o)); }
 function gzNext() { if (gz.ret || gz.step >= QS.length - 1) gzResult(); else gz.step++; }
@@ -1927,11 +1944,16 @@ function viewQuestion() {
       return '<button class="opt" data-act="gzset" data-v="' + x[0] + '" aria-pressed="' + on + '"><b>' + esc(x[1]) + '</b>' + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</button>';
     }).join("") + '</div>' + (q.note ? '<p class="small muted">' + esc(q.note) + '</p>' : '') +
     (q.multi || has ? '<div class="cta"><button class="btn fill go" data-act="gznext">' + (gz.ret ? 'Übernehmen' : gz.step === QS.length - 1 ? 'Plan erstellen' : has ? 'Weiter' : 'Überspringen') + '</button></div>' : '') +
-    (first ? '<details class="mach" data-od="ready"' + (openSet.ready ? " open" : "") + '><summary><b>Lieber einen anderen Plan?</b>' + CHEV + '</summary><div class="inner others">' + otherPlans() + '</div></details>' : '');
+    (first ? chatBtn() + '<details class="mach" data-od="ready"' + (openSet.ready ? " open" : "") + '><summary><b>Lieber einen anderen Plan?</b>' + CHEV + '</summary><div class="inner others">' + otherPlans() + '</div></details>' : '');
 }
-function otherPlans() { return progsHtml() + (S.prog === "mein" ? customCard() : ""); }
+function chatBtn() { return S.prog === "mein" && !S.custom ? "" : '<button class="btn" data-act="chaton">Über den aktuellen Plan sprechen</button>'; }
+function otherPlans() {
+  var tw = Object.keys(PLANS).some(function (k) { return S.tweaks[k]; });
+  return progsHtml() + (tw ? '<button class="btn" data-act="twreset">Änderungen aus dem Chat zurücksetzen</button>' : '') + (S.prog === "mein" ? customCard() : "");
+}
 function viewPlans() {
   if (bld) return viewBuilder();
+  if (chatOn && (S.prog !== "mein" || S.custom)) return viewChat();
   if (gz && gz.auto && S.auto) gz = null;
   if (!gz && !S.auto) gzNew(true);
   if (gz) return gz.step < QS.length ? viewQuestion() : viewGoal();
@@ -1942,7 +1964,7 @@ function viewPlans() {
       return '<div class="item pd"><span class="tx"><span class="exname">Tag ' + (i + 1) + ': ' + esc(days[k].title) + '</span><span class="exline">' + days[k].ex.map(function (id) { return esc(EX[id].name); }).join(", ") + '</span></span></div>';
     }).join("") + '<div class="item pd"><span class="tx"><span class="exname">Ausdauer pro Woche</span><span class="exline">' + a.cardio.map(function (c) { return esc(cardioLine(c, S.week)); }).join("<br>") + '</span></span></div></div>' +
     '<div class="btns eq"><button class="btn" data-act="gzedit">Übungen tauschen</button><button class="btn" data-act="gzstart">Fragen neu beantworten</button></div>' +
-    '<h2>Andere Pläne</h2>' + otherPlans();
+    chatBtn() + '<h2>Andere Pläne</h2>' + otherPlans();
 }
 function cardioLine(c, w) { var x = cardioNow(c, w); return CARDIO[c.dev].name + (c.kind === "i" ? ", Intervalle, " : ", locker, ") + x.min + " Min"; }
 function cardioWhen(c) { return c.opt ? "Freiwillig, an einem freien Tag" : c.own ? "An einem eigenen Tag" : "Direkt nach dem Krafttraining"; }
@@ -1992,7 +2014,7 @@ function goalAct(a, b) {
       var y = scrollY; render(); scrollTo(0, y); return;
     }
   }
-  else if (a === "gzswap") { var i = +b.dataset.i, j = +b.dataset.j; gz.plan.days[i].slots[j].id = swapEx(gz.plan, i, j); var y2 = scrollY; render(); scrollTo(0, y2); return; }
+  else if (a === "gzswap") { var i = +b.dataset.i, j = +b.dataset.j; gz.plan.days[i].slots[j].id = swapEx(gz.plan, i, j); delete gz.plan.days[i].slots[j].r; var y2 = scrollY; render(); scrollTo(0, y2); return; }
   else if (a === "gzsave") {
     var pl = gz.plan;
     if (!gz.edit) { pl.gen = ((S.auto && S.auto.gen) || 0) + 1; pl.start = S.week; S.rest = GOALS[o.g].rest; }
@@ -2001,6 +2023,187 @@ function goalAct(a, b) {
     resetOpen(); touch();
   }
   render(); window.scrollTo(0, 0);
+}
+
+/* ---------- Chat über den Plan ----------
+   Auf claude.ai antwortet Claude direkt (claude.use("sample")). In der Handy-App gibt es das nicht: Dort wird die Frage kopiert und die Antwort eingefügt.
+   Änderungen kommen als JSON-Block ```plan am Ende der Antwort. Sie werden geprüft und erst nach Antippen übernommen.
+   Feste Pläne bleiben im Code unverändert, Änderungen daran liegen in S.tweaks[Tag]. */
+var CKEY = "kw24.chat", chat = null, chatOn = false, chatDraft = "", chatPaste = "", chatMsg = "", chatCopy = "", chatBusy = null, chatApi;
+function chatLoad() { if (chat) return; try { chat = JSON.parse(localStorage.getItem(CKEY)) || []; } catch (e) { chat = []; } if (!Array.isArray(chat)) chat = []; }
+function chatSave() { chat = chat.slice(-30); try { localStorage.setItem(CKEY, JSON.stringify(chat)); } catch (e) {} }
+async function chatInit() {
+  if (chatApi !== undefined) return;
+  chatApi = null;
+  try { if (window.claude && claude.use) { chatApi = "wait"; chatApi = (await claude.use("sample")) || null; } } catch (e) { chatApi = null; }
+  if (chatOn && tab === "plans") render();
+}
+function planKey() { return S.prog + "|" + S.level + "|" + Object.keys(PLANS)[0]; }
+/* Übungen, die der Chat einsetzen darf. Beim Plan aus Fragen ohne die geschonten Bereiche. */
+function chatIds() {
+  var a = S.prog === "ziel" && S.auto;
+  return Object.keys(EX).filter(function (id) { return !a || (POOL[id] && !a.o.a.some(function (x) { return POOL[id][4].indexOf(x) >= 0; })); });
+}
+function chatPrompt() {
+  var keys = Object.keys(PLANS), pr = PROGRAMS[S.prog] || {}, seen = {};
+  var t = "Du bist der Trainingsberater in einer App für das Fitnessstudio Kraftwerk24 Mittweida. Besprich mit mir meinen Trainingsplan.\n" +
+    "Regeln: Antworte auf Deutsch, mit du, kurz (höchstens 120 Wörter), in einfachen Worten und ohne Markdown. Sag ehrlich, wenn eine Idee nicht gut ist, und nenne den Grund. Stell höchstens eine Rückfrage. Nutze nur Übungen aus der Liste. Nenne im Text nie die Kürzel. Keine Diagnosen: Bei Schmerzen rate zur Abklärung.\n" +
+    "Wenn ich eine Änderung möchte oder du eine empfiehlst, hänge ganz am Ende genau einen Block an. Die App zeigt ihn als Vorschlag, den ich selbst übernehme. Behaupte deshalb nicht, du hättest etwas geändert. Format:\n" +
+    "```plan\n{\"aenderungen\":[{\"art\":\"tausch\",\"tag\":1,\"alt\":\"kürzel\",\"neu\":\"kürzel\"},{\"art\":\"dazu\",\"tag\":1,\"neu\":\"kürzel\"},{\"art\":\"weg\",\"tag\":1,\"alt\":\"kürzel\"},{\"art\":\"saetze\",\"tag\":1,\"anzahl\":3},{\"art\":\"wdh\",\"tag\":1,\"alt\":\"kürzel\",\"von\":8,\"bis\":12}]}\n```\n" +
+    "Sätze gelten für alle Übungen eines Tages (1 bis 4). Keine Übung doppelt an einem Tag, 1 bis 12 pro Tag.\n" +
+    "Soll der Plan ganz anders werden (anderes Ziel, andere Zahl an Tagen, andere Dauer), nimm stattdessen: ```plan\n{\"neu\":{\"g\":\"muskel|kraft|fett|ausdauer|fit\",\"n\":2-5,\"t\":30|45|60|75,\"l\":\"a|m|f (Anfänger, Mittel, Fortgeschritten)\",\"e\":\"m|mix|f (Maschinen, gemischt, freie Gewichte)\"}}\n``` Nur die Felder angeben, die sich ändern.\n\n" +
+    "MEIN PLAN: " + (pr.name || "") + ", " + (pr.sub || "") + ". Woche " + S.week + ", Pause " + S.rest + " Sekunden.\n";
+  if (S.auto && S.prog === "ziel") t += "Meine Antworten: " + QS.map(function (q) { return q.name + ": " + answer(q, S.auto.o); }).join("; ") + ". Ausdauer pro Woche: " + S.auto.cardio.map(function (c) { return cardioLine(c, S.week); }).join("; ") + ".\n";
+  keys.forEach(function (k, i) {
+    var d = PLANS[k];
+    t += "Tag " + (i + 1) + " (" + d.title + "), " + (d.sets || 3) + " Sätze: " + d.ex.map(function (id) {
+      var e = exOf(id, k), L = entries(id), l = L[L.length - 1], top = l && topOf(l.sets);
+      seen[id] = 1;
+      return id + " = " + e.name + " " + e.lo + "-" + e.hi + (e.per ? " " + e.per : "") + (top != null && top !== undefined && l ? " (zuletzt " + top + " kg)" : "");
+    }).join("; ") + "\n";
+  });
+  return t + "\nMÖGLICHE ÜBUNGEN (Kürzel = Name, Gerät):\n" + chatIds().map(function (id) { var e = EX[id]; return id + " = " + e.name + (e.m && MACHINES[e.m] ? ", " + MACHINES[e.m].name : "") + (POOL[id] ? ", " + PATNAME[POOL[id][0]] : ""); }).join("\n");
+}
+/* Antwort in Text und Vorschlag trennen */
+function chatSplit(raw) {
+  raw = String(raw || ""); var i = raw.indexOf("```"), p = null, text = raw;
+  if (i >= 0) {
+    text = raw.slice(0, i); var m = raw.slice(i).match(/\{[\s\S]*\}/);
+    if (m) try { p = JSON.parse(m[0]); } catch (e) {}
+  } else {
+    var j = raw.search(/\{\s*"(aenderungen|neu)"/);
+    if (j >= 0) { text = raw.slice(0, j); try { p = JSON.parse(raw.slice(j, raw.lastIndexOf("}") + 1)); } catch (e) {} }
+  }
+  return { text: text.replace(/\*\*/g, "").replace(/\s*(plan)?\s*$/, function (x) { return /^\s*$/.test(x) ? "" : x; }).trim(), p: p && typeof p === "object" ? p : null };
+}
+function newAnswers(n) {
+  var r = {}, c = 0;
+  QS.slice(0, 5).forEach(function (q) { if (n && q.list.some(function (x) { return x[0] === n[q.k]; })) { r[q.k] = n[q.k]; c++; } });
+  return c ? r : null;
+}
+/* Prüft einen Vorschlag gegen den aktuellen Plan. Ergebnis: neue Tage und lesbare Zeilen, oder err. */
+function chatCheck(p) {
+  if (p.neu && !p.aenderungen) {
+    var n = newAnswers(p.neu);
+    return n ? { neu: n, lines: QS.filter(function (q) { return n[q.k] != null; }).map(function (q) { return q.name + ": " + answer(q, n); }) } : { err: 1 };
+  }
+  if (!Array.isArray(p.aenderungen) || !p.aenderungen.length || p.aenderungen.length > 40) return { err: 1 };
+  var keys = Object.keys(PLANS), ok = chatIds(), days = {}, lines = [], bad = false;
+  p.aenderungen.forEach(function (x) {
+    var k = x && keys[x.tag - 1]; if (!k) { bad = true; return; }
+    var d = days[k] || (days[k] = { ex: PLANS[k].ex.slice(), over: clone(PLANS[k].over || {}), sets: PLANS[k].sets || 3 }), at = d.ex.indexOf(x.alt), T = "Tag " + x.tag + ": ";
+    var fresh1 = ok.indexOf(x.neu) >= 0 && d.ex.indexOf(x.neu) < 0;
+    if (x.art === "tausch" && at >= 0 && fresh1) { d.ex[at] = x.neu; delete d.over[x.alt]; lines.push(T + EX[x.neu].name + " statt " + EX[x.alt].name); }
+    else if (x.art === "dazu" && fresh1 && d.ex.length < 12) { d.ex.push(x.neu); lines.push(T + EX[x.neu].name + " dazu"); }
+    else if (x.art === "weg" && at >= 0 && d.ex.length > 1) { d.ex.splice(at, 1); delete d.over[x.alt]; lines.push(T + EX[x.alt].name + " fällt weg"); }
+    else if (x.art === "saetze" && [1, 2, 3, 4].indexOf(x.anzahl) >= 0) { d.sets = x.anzahl; lines.push(T + x.anzahl + (x.anzahl === 1 ? " Satz" : " Sätze") + " pro Übung"); }
+    else if (x.art === "wdh" && at >= 0 && isNum(x.von) && isNum(x.bis) && x.von <= x.bis) { d.over[x.alt] = [Math.round(x.von), Math.round(x.bis)]; lines.push(T + EX[x.alt].name + " mit " + Math.round(x.von) + "–" + Math.round(x.bis) + " " + (EX[x.alt].per || "Wiederholungen")); }
+    else bad = true;
+  });
+  return bad ? { err: 1 } : { days: days, lines: lines };
+}
+function planSnap() { return JSON.stringify([S.prog, S.level, S.custom, S.auto, S.tweaks]); }
+function chatApply(m) {
+  var r = m.k === planKey() ? chatCheck(m.p) : { err: 1 };
+  if (r.neu) {
+    gzNew(); Object.assign(gz.o, r.neu); chatOn = false; m.ok = 1; chatSave();
+    var miss = 0; while (miss < 5 && gz.o[QS[miss].k] != null) miss++;
+    if (miss === 5) gzResult(); else gz.step = miss;
+    render(); window.scrollTo(0, 0); return;
+  }
+  if (r.err) { chatMsg = "Der Plan hat sich inzwischen geändert. Frag am besten noch einmal."; render(); return; }
+  var before = planSnap(), keys = Object.keys(PLANS);
+  Object.keys(r.days).forEach(function (k) {
+    var d = r.days[k], i = keys.indexOf(k);
+    if (S.prog === "mein") { var c = S.custom.days[i]; c.ex = d.ex; c.over = d.over; c.sets = d.sets; Object.keys(c.tips || {}).forEach(function (id) { if (d.ex.indexOf(id) < 0) delete c.tips[id]; }); }
+    else if (S.prog === "ziel") {
+      var a = S.auto.days[i], old = {}; a.slots.forEach(function (s) { old[s.id] = s; }); a.sets = d.sets;
+      a.slots = d.ex.map(function (id) { var s = { p: old[id] ? old[id].p : POOL[id][0], id: id }; if (d.over[id]) s.r = d.over[id]; return s; });
+    } else S.tweaks[k] = d;
+  });
+  applyProg(); resetOpen(); touch();
+  chat.forEach(function (x) { delete x.undo; });
+  m.ok = 1; m.undo = [before, planSnap()]; chatMsg = ""; chatSave(); render();
+}
+function chatUndo(m) {
+  if (!m.undo || m.undo[1] !== planSnap()) { chatMsg = "Der Plan wurde danach noch geändert. Rückgängig geht deshalb nicht mehr."; delete m.undo; }
+  else { var o = JSON.parse(m.undo[0]); S.custom = o[2]; S.auto = o[3]; S.tweaks = o[4]; delete m.undo; delete m.ok; applyProg(); resetOpen(); touch(); chatMsg = "Rückgängig gemacht."; }
+  chatSave(); render();
+}
+function chatAdd(raw) {
+  var s = chatSplit(raw), m = { r: "a", t: s.text || "Hier ist mein Vorschlag:" };
+  if (s.p) { var c = chatCheck(s.p); if (c.err) m.bad = 1; else { m.p = s.p; m.k = planKey(); m.l = c.lines; } }
+  else if (String(raw).indexOf("```") >= 0) m.bad = 1;
+  chat.push(m); chatSave();
+}
+function chatScroll() { window.scrollTo(0, document.documentElement.scrollHeight); }
+async function chatSend(q) {
+  q = q.trim().slice(0, 1500); if (!q || chatBusy || typeof chatApi !== "function") return;
+  chat.push({ r: "u", t: q }); chatSave(); chatDraft = ""; chatMsg = "";
+  var ctl = new AbortController(), me = chatBusy = { t: "", ctl: ctl }; render(); chatScroll();
+  var hist = chat.slice(-12); while (hist.length && hist[0].r !== "u") hist.shift();
+  var msgs = [{ role: "user", content: chatPrompt() }, { role: "assistant", content: "Verstanden. Was möchtest du besprechen?" }];
+  hist.forEach(function (m) {
+    var c = m.t + (m.p ? "\n```plan\n" + JSON.stringify(m.p) + "\n```" + (m.ok ? "\n(übernommen)" : "") : ""), l = msgs[msgs.length - 1], role = m.r === "u" ? "user" : "assistant";
+    if (l.role === role) l.content += "\n" + c; else msgs.push({ role: role, content: c });
+  });
+  try {
+    var res = await chatApi(msgs, { cache: false, signal: ctl.signal, onText: function (x) {
+      me.t = chatSplit(x.text).text; var el = document.getElementById("cstream"); if (el && chatBusy === me) el.textContent = me.t || "Claude denkt nach …";
+    } });
+    if (chatBusy !== me) return;
+    chatAdd(res.text);
+  } catch (e) {
+    if (chatBusy !== me) return;
+    var c = e && e.code;
+    chatDraft = chatDraft || q; chat.pop(); chatSave();
+    if (c === "not_granted") { chatApi = null; chatMsg = "Claude darf hier nicht direkt antworten. Du kannst die Frage stattdessen kopieren."; }
+    else chatMsg = c === "rate_limited" ? "Dein Claude-Limit ist gerade erreicht. Versuch es später noch einmal." : "Das hat nicht geklappt. Versuch es noch einmal.";
+  }
+  chatBusy = null; if (chatOn && tab === "plans") { render(); chatScroll(); }
+}
+function viewChat() {
+  chatLoad(); chatInit();
+  var direct = chatApi !== null;
+  var h = '<div class="bar"><div class="barrow"><button class="back" data-act="chatx">' + ic("left") + 'Pläne</button>' + (chat.length ? '<button class="link" data-act="chatnew">Neu beginnen</button>' : '') + '</div></div>' +
+    '<div><h1>Über den Plan sprechen</h1><div class="muted">Es geht um: ' + esc((PROGRAMS[S.prog] || {}).name || "Mein Plan") + (PROGRAMS[S.prog] && PROGRAMS[S.prog].levels ? ", " + esc(LEVELS[S.level].name) : "") + '</div></div>';
+  if (!chat.length) h += '<div class="opts">' + ["Warum sind genau diese Übungen im Plan?", "Ich habe weniger Zeit. Was kann ich weglassen?", "Eine Übung macht mir keinen Spaß. Was passt stattdessen?", "Ist das genug für mein Ziel?"].map(function (q) { return '<button class="opt" data-act="chatq" data-v="' + esc(q) + '"><b>' + esc(q) + '</b></button>'; }).join("") + '</div>';
+  h += '<div class="chat" role="log" aria-live="polite">' + chat.map(function (m, i) {
+    if (m.r === "u") return '<div class="cb me">' + esc(m.t) + '</div>';
+    return '<div class="cb">' + esc(m.t) + '</div>' + (m.bad ? '<p class="small muted">Der Änderungsvorschlag passte nicht zu deinem Plan und wurde weggelassen.</p>' : '') +
+      (m.l ? '<section class="card why"><b>' + (m.ok ? 'Übernommen' : 'Vorschlag') + '</b><ul class="clist">' + m.l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' +
+        (m.ok ? (m.undo ? '<button class="btn" data-act="chatundo" data-i="' + i + '">Rückgängig machen</button>' : '') : '<button class="btn fill" data-act="chatok" data-i="' + i + '">' + (m.p.neu && !m.p.aenderungen ? 'Neuen Plan ansehen' : 'Änderung übernehmen') + '</button>') + '</section>' : '');
+  }).join("") + (chatBusy ? '<div class="cb" id="cstream">' + esc(chatBusy.t || "Claude denkt nach …") + '</div>' : '') + '</div>';
+  if (chatMsg) h += '<div class="tip" role="status">' + esc(chatMsg) + '</div>';
+  var box = '<label class="sr" for="chatbox">Deine Frage</label><textarea id="chatbox" rows="2" placeholder="Deine Frage zum Plan">' + esc(chatDraft) + '</textarea>';
+  if (direct) h += '<div class="chatin">' + box + (chatBusy ? '<button class="btn" data-act="chatstop">Stopp</button>' : '<button class="btn fill" data-act="chatsend">Senden</button>') + '</div><p class="small muted">Claude sieht deinen Plan, deine Antworten und die letzten Gewichte. KI kann sich irren.</p>';
+  else h += '<section class="card backup"><b>1. Frage kopieren</b>' + box + '<button class="btn fill" data-act="chatcopy">Frage mit Plan kopieren</button>' +
+    (chatCopy ? '<label class="sr" for="chatout">Text zum Kopieren</label><textarea id="chatout" readonly>' + esc(chatCopy) + '</textarea>' : '') +
+    '<b>2. In Claude einfügen</b><a class="btn alink" href="https://claude.ai/new" target="_blank" rel="noopener">Claude öffnen</a>' +
+    '<b>3. Antwort hier einfügen</b><label class="sr" for="chatpaste">Antwort von Claude</label><textarea id="chatpaste" placeholder="Ganze Antwort von Claude">' + esc(chatPaste) + '</textarea><button class="btn" data-act="chatin">Antwort einfügen</button>' +
+    '<p class="small muted">In der Handy-App kann Claude nicht direkt antworten. Der kopierte Text enthält deinen Plan und die letzten Gewichte. KI kann sich irren.</p></section>';
+  return h;
+}
+function chatAct(a, b) {
+  if (a === "chaton") { if (S.prog === "mein" && !S.custom) return; if (focus) leaveFocus(); chatLoad(); chatOn = true; chatMsg = ""; tab = "plans"; render(); if (chat.length) chatScroll(); else window.scrollTo(0, 0); }
+  else if (a === "chatx") { chatOn = false; chatMsg = ""; render(); window.scrollTo(0, 0); }
+  else if (a === "chatnew") { if (chatBusy) { chatBusy.ctl.abort(); chatBusy = null; } chat = []; chatMsg = chatCopy = ""; chatSave(); render(); window.scrollTo(0, 0); }
+  else if (a === "chatstop") { if (chatBusy) { chatBusy.ctl.abort(); chatDraft = chat.pop().t; chatBusy = null; chatSave(); render(); } }
+  else if (a === "chatq") { if (typeof chatApi === "function") chatSend(b.dataset.v); else { chatDraft = b.dataset.v; render(); var bx = document.getElementById("chatbox"); if (bx) bx.scrollIntoView({ block: "center" }); } }
+  else if (a === "chatsend") chatSend(chatDraft);
+  else if (a === "chatok") chatApply(chat[+b.dataset.i]);
+  else if (a === "chatundo") chatUndo(chat[+b.dataset.i]);
+  else if (a === "chatcopy") {
+    var q = chatDraft.trim(), y = scrollY; if (!q) { chatMsg = "Schreib zuerst deine Frage."; render(); scrollTo(0, y); return; }
+    var txt = chatPrompt() + "\n\nMEINE FRAGE: " + q, done = function (ok) { chatCopy = ok ? "" : txt; chatMsg = ok ? "Kopiert. Öffne jetzt Claude und füge den Text dort ein." : "Kopieren ging nicht. Markiere den Text im Feld und kopiere ihn selbst."; render(); scrollTo(0, y); };
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { done(true); }, function () { done(false); });
+  }
+  else if (a === "chatin") {
+    if (!chatPaste.trim()) { chatMsg = "Füge zuerst die Antwort von Claude ein."; render(); return; }
+    if (chatDraft.trim()) chat.push({ r: "u", t: chatDraft.trim().slice(0, 1500) });
+    chatAdd(chatPaste.slice(0, 20000)); chatPaste = chatDraft = chatCopy = chatMsg = ""; render();
+    var cs = document.querySelectorAll(".cb"); if (cs.length) cs[cs.length - 1].scrollIntoView({ block: "center" });
+  }
 }
 
 /* ---------- Verlauf ---------- */
@@ -2099,6 +2302,7 @@ function viewCardio() {
 }
 setInterval(function () { var el = document.getElementById("cwatch"); if (el && S.cstart) el.textContent = fmtDur(Date.now() - S.cstart); }, 500);
 
+QS[6].list = Object.keys(CARDIO).map(function (k) { return [k, CARDIO[k].name]; });
 var NAV = [["train", "Training"], ["plans", "Pläne"], ["cardio", "Cardio"], ["machines", "Geräte"], ["history", "Verlauf"]];
 function render() {
   applyProg();
@@ -2121,7 +2325,9 @@ document.addEventListener("click", function (ev) {
   }
   var a = b.dataset.act;
   if (a === "tab") { closeSheet(); if (tab === "train" && b.dataset.t === "train" && focus) leaveFocus(); tab = b.dataset.t; render(); window.scrollTo(0, 0); }
-  else if (a.indexOf("gz") === 0) goalAct(a, b);
+  else if (a.indexOf("gz") === 0) { chatOn = false; goalAct(a, b); }
+  else if (a.indexOf("chat") === 0) chatAct(a, b);
+  else if (a === "twreset") { Object.keys(PLANS).forEach(function (k) { delete S.tweaks[k]; }); applyProg(); resetOpen(); touch(); var ty = scrollY; render(); window.scrollTo(0, ty); }
   else if (a === "go") goFocus(b.dataset.ex);
   else if (a === "over") { leaveFocus(); render(); window.scrollTo(0, 0); }
   else if (a === "start") {
@@ -2195,7 +2401,7 @@ document.addEventListener("click", function (ev) {
   }
   else if (a === "lvl") { S.level = b.dataset.k; applyProg(); S.plan = Object.keys(PLANS)[0]; resetOpen(); touch(); render(); }
   else if (a === "bstart") {
-    closeSheet(); if (focus) leaveFocus(); tab = "plans";
+    closeSheet(); if (focus) leaveFocus(); tab = "plans"; chatOn = false;
     var cu = S.custom;
     bld = cu ? { sub: cu.sub || "", hint: cu.hint || "", ex: JSON.parse(JSON.stringify(cu.ex || {})), days: JSON.parse(JSON.stringify(cu.days)) }
              : { sub: "", hint: "", ex: {}, days: [{ title: "Tag 1", sub: "", ex: [], over: {}, tips: {} }] };
@@ -2264,6 +2470,8 @@ document.addEventListener("input", function (ev) {
   else if (t.dataset.set) { S.setup[t.dataset.set] = t.value; touch(); }
   else if (t.dataset.cf) CF[t.dataset.cf] = t.value;
   else if (t.id === "planbox") planText = t.value;
+  else if (t.id === "chatbox") chatDraft = t.value;
+  else if (t.id === "chatpaste") chatPaste = t.value;
   else if (t.dataset.bsub) bld.sub = t.value;
   else if (t.dataset.bhint) bld.hint = t.value;
   else if (t.dataset.bt !== undefined) bld.days[+t.dataset.bt].title = t.value;
