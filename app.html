@@ -136,6 +136,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 #cwheel { position: relative; flex: none; width: min(224px, 58vw); aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: crosshair; border: 1px solid var(--edge);
   background: linear-gradient(rgba(0,0,0,var(--dim, 0)), rgba(0,0,0,var(--dim, 0))), radial-gradient(closest-side, #fff, transparent), conic-gradient(red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
 #cknob { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #000; pointer-events: none; }
+body.bk #app { overflow-x: clip; }
+body.bk .wrap > :not(.cta):not(.bar) { transform: translateX(var(--bkx, 0)); opacity: var(--bko, 1); }
+body.bkend .wrap > :not(.cta):not(.bar) { transition: transform .18s, opacity .18s; }
 body.big .wrap { zoom: 1.12; }
 body.big .cta { bottom: calc((var(--nav) + var(--rest) + env(safe-area-inset-bottom, 0px)) / 1.12); }
 .seg { display: flex; gap: 4px; }
@@ -1830,7 +1833,7 @@ function finishEx(id) {
 /* ---------- Auswahlfenster: Plan oder Abschluss ---------- */
 function sheetEl() { return document.getElementById("sheet"); }
 var sheetEx = "";
-function openSheet(mode, ex) { sheetMode = mode; sheetEx = ex || ""; paintSheet(); if (!sheetEl().open) sheetEl().showModal(); sheetEl().scrollTop = 0; }
+function openSheet(mode, ex) { sheetMode = mode; sheetEx = ex || ""; paintSheet(); if (!sheetEl().open) sheetEl().showModal(); sheetEl().scrollTop = 0; bkSync(); }
 function closeSheet() { sheetMode = null; cEnd(); if (sheetEl().open) sheetEl().close(); }
 function paintSheet() {
   if (!sheetMode) return;
@@ -2482,7 +2485,7 @@ function spark(vals, weeks, labs) {
     '<text x="0" y="88">' + labs[0] + '</text><text x="' + W + '" y="88" text-anchor="end">' + labs[1] + '</text></svg>';
 }
 var impAsk = false, opt = false, optAsk = "", optMsg = "", undo = null;
-var APPV = "v46"; /* bei jeder Veröffentlichung wie pages/version.txt setzen */
+var APPV = "v47"; /* bei jeder Veröffentlichung wie pages/version.txt setzen */
 /* ---------- Erfolge ---------- */
 /* Alles wird aus den Einträgen berechnet, nur erreichte Abzeichen stehen in S.ach, damit sie beim Planwechsel nicht verloren gehen. */
 function weekIdx(t) { var d = new Date(t); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7); }
@@ -2994,7 +2997,52 @@ function render() {
   document.getElementById("app").innerHTML = '<div class="wrap">' + (opt ? viewOpt() : tab === "train" ? viewTrain() : tab === "plans" ? viewPlans() : tab === "cardio" ? viewCardio() : tab === "machines" ? viewMachines() : viewHistory()) + '</div>';
   document.getElementById("nav").innerHTML = NAV.map(function (n) { return '<button data-act="tab" data-t="' + n[0] + '"' + (n[0] === tab && !opt ? ' aria-current="page"' : '') + '>' + ic(n[0]) + n[1] + '</button>'; }).join("");
   paintSheet();
+  bkSync();
 }
+
+/* ---------- Zurück-Geste (Android-App ab Version 1.5) ---------- */
+/* Der nächste Schritt zurück oder null. Reihenfolge: Fenster, Optionen, Pläne, Übung, dann zum Tab Training. Erst danach verlässt die Geste die App. */
+function backStep() {
+  function hit(sel) { var b = document.querySelector(sel); return b ? function () { b.click(); } : null; }
+  if (sheetMode) return closeSheet;
+  if (opt) return hit('[data-act="optx"]');
+  if (tab === "plans" && bpick != null) return hit('[data-act="bclose"]') || function () { bpick = null; render(); };
+  if (tab === "plans" && !bld && hit('.back[data-act="gzback"]')) return hit('.back[data-act="gzback"]');
+  if (tab === "train" && focus) return hit('[data-act="over"]') || function () { leaveFocus(); render(); };
+  if (tab !== "train") return hit('#nav [data-t="train"]');
+  return null;
+}
+var bkOn = null, bkT = 0, bkRect = "";
+function bkSync() {
+  var P = plug("KwBack"); if (!P) return;
+  var on = !!backStep(); if (on !== bkOn) { bkOn = on; P.enable({ on: on }).catch(function () { bkOn = null; }); }
+  clearTimeout(bkT); bkT = setTimeout(bkEdges, 150);
+}
+/* Schieberegler und Farbkreis reichen bis an den Rand. Dort soll Ziehen nicht zurückgehen. */
+function bkEdges() {
+  var P = plug("KwBack"); if (!P) return;
+  var d = window.devicePixelRatio || 1, L = [].map.call(document.querySelectorAll(sheetMode ? "#sheet .sl input, #cwheel" : "#app .sl input"), function (e) { return e.getBoundingClientRect(); })
+    .filter(function (r) { return r.width && r.bottom > 0 && r.top < innerHeight; }).map(function (r) { return [0, r.top * d, innerWidth * d, r.bottom * d].map(Math.round); });
+  var sig = JSON.stringify(L); if (sig === bkRect) return; bkRect = sig; P.exclude({ rects: L }).catch(function () {});
+}
+window.addEventListener("scroll", function () { if (plug("KwBack")) { clearTimeout(bkT); bkT = setTimeout(bkEdges, 150); } }, { passive: true });
+/* Von Android aufgerufen: start, move (p von 0 bis 1), cancel, go */
+function kwBack(type, p, right) {
+  var b = document.body, sh = sheetEl();
+  if (type === "start" || type === "move") {
+    if (calm()) return;
+    var e = 1 - Math.pow(1 - p, 2); b.classList.remove("bkend"); b.classList.add("bk");
+    if (sheetMode) sh.style.transform = "translateY(" + Math.round(e * 72) + "px)";
+    else { b.style.setProperty("--bkx", Math.round((right ? -28 : 28) * e) + "px"); b.style.setProperty("--bko", 1 - e * .45); }
+    return;
+  }
+  sh.style.transform = "";
+  if (type === "cancel") { b.classList.add("bkend"); b.style.setProperty("--bkx", "0px"); b.style.setProperty("--bko", 1); setTimeout(function () { if (b.classList.contains("bkend")) b.classList.remove("bk", "bkend"); }, 200); return; }
+  b.classList.remove("bk", "bkend");
+  var f = backStep(); if (!f) return "no";
+  f(); bkSync(); return "ok";
+}
+window.kwBack = kwBack;
 
 /* ---------- Events ---------- */
 document.addEventListener("click", function (ev) {
@@ -3314,7 +3362,8 @@ document.getElementById("timer").addEventListener("click", function (ev) {
   if (b.dataset.t === "0") { stopTimer(); return; }
   tEnd = Math.max(tEnd, Date.now()) + 30000; tLen = Math.max(tLen, Math.ceil((tEnd - Date.now()) / 1000)); runTimer();
 });
-document.getElementById("sheet").addEventListener("close", function () { sheetMode = null; cEnd(); });
+document.getElementById("sheet").addEventListener("close", function () { sheetMode = null; cEnd(); bkSync(); });
+document.getElementById("sheet").addEventListener("scroll", bkSync, { passive: true });
 document.addEventListener("keydown", function (ev) {
   if (ev.key !== "Enter" || !ev.target.dataset) return;
   if (ev.target.dataset.kg) { var r = document.getElementById("rp-" + ev.target.dataset.kg); if (r) r.focus(); }
